@@ -66,11 +66,11 @@ const panel=new T.Mesh(new T.PlaneGeometry(1.2,.9),new T.MeshBasicMaterial({map:
 const pane=new T.Mesh(new T.PlaneGeometry(1.17,.7),new T.MeshPhysicalMaterial({transmission:1,roughness:.55,thickness:.1,color:0xdde6ff}));pane.position.set(0,.085,-.01);ui.add(pane);
 let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false;
 let batteryLabel='Батарея: —',weatherLabel='Погода: запросите геолокацию';
-let segmenter=null,segBusy=false,segLast=0,segReady=false,segCanvas=null,segCtx=null,segTexture=null,cutouts=[];
+let cutouts=[];
 async function startHud(){try{const b=await navigator.getBattery();const upd=()=>{batteryLabel='Батарея: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':'');draw()};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}catch{batteryLabel='Батарея: недоступна'}
  navigator.geolocation?.getCurrentPosition(async p=>{try{const u='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code';const j=await(await fetch(u)).json();weatherLabel='Погода: '+Math.round(j.current.temperature_2m)+'°C';draw()}catch{weatherLabel='Погода: нет данных'}},()=>{weatherLabel='Погода: геолокация запрещена'},{maximumAge:900000,timeout:7000});}
 const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
-const rr=(x,y,w,h,r,fill)=>{c.save();c.shadowColor='#9ed6ff55';c.shadowBlur=22;c.beginPath();c.roundRect(x,y,w,h,r);const bg=c.createLinearGradient(x,y,x+w,y+h);bg.addColorStop(0,'#ffffff48');bg.addColorStop(.35,fill);bg.addColorStop(1,'#b9dfff18');c.fillStyle=bg;c.fill();c.shadowBlur=0;c.strokeStyle='#ffffff70';c.lineWidth=1.5;c.stroke();c.beginPath();c.roundRect(x+3,y+3,w-6,Math.max(8,h*.22),r);c.fillStyle='#ffffff0b';c.fill();c.restore()};
+const rr=(x,y,w,h,r,fill)=>{c.save();c.shadowColor='#9ed6ff88';c.shadowBlur=26;c.beginPath();c.roundRect(x,y,w,h,r);const bg=c.createLinearGradient(x,y,x+w,y+h);bg.addColorStop(0,'#ffffff55');bg.addColorStop(.22,fill);bg.addColorStop(.7,'#b9dfff20');bg.addColorStop(1,'#ffffff12');c.fillStyle=bg;c.fill();c.shadowBlur=0;c.strokeStyle='#ffffffaa';c.lineWidth=2;c.stroke();c.beginPath();c.roundRect(x+4,y+3,w-8,Math.max(8,h*.28),r);c.fillStyle='#ffffff16';c.fill();c.restore()};
 const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
 const btn=(x,y,w,h,label,fn,s=30)=>{rr(x,y,w,h,22,'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
 function draw(){
@@ -91,9 +91,9 @@ function draw(){
   btn(52,535,290,62,'Обновить',()=>open('wifi'));btn(360,535,290,62,'Включить',()=>wifi({on:true}));btn(668,535,290,62,'Выключить',()=>wifi({on:false}))}
  if(app=='set'){text('IPD: '+S.ipd+' мм',52,150);btn(400,120,120,62,'−',()=>ipd(-1));btn(540,120,120,62,'+',()=>ipd(1));
   [['Перчатки: '+(S.gloves?'включены':'выключены'),()=>S.gloves=!S.gloves],['Сравнение кадров 6DoF: '+S.dof+' (15–71)',()=>{const a=[15,16,21,34,71],i=a.indexOf(S.dof);S.dof=a[(i+1)%a.length]}],['Громкость: '+(S.vol=='ipd'?'меняет IPD':'звук'),()=>S.vol=S.vol=='ipd'?'sound':'ipd'],['Гравитация: '+(S.grav?'есть':'левитация'),()=>S.grav=!S.grav],['Стекло с блюром: '+(S.glass?'да':'нет'),()=>S.glass=!S.glass],['Линзы Cardboard: '+['выкл','слабо','средне','сильно'][S.lens],()=>S.lens=(S.lens+1)%4],['Вернуть предметы на место',()=>objs.forEach(o=>{o.g.position.copy(o.home);o.g.rotation.set(0,0,0);o.on=false})]]
-  .forEach(([l,f],i)=>btn(52,205+i*85,920,70,l,()=>{f();keep();draw()}))}
+  .forEach(([l,f],i)=>btn(52,198+i*55,920,48,l,()=>{f();keep();draw()},23))}
  rr(20,645,984,100,50,'#14203ccc');
- [['Дом',()=>open('home')],['Файлы',()=>open('files')],['Скрин',snap],['Заметка',note],['Wi-Fi',()=>open('wifi')],['⚙',()=>open('set')],['AR',()=>ar=!ar],['Центр',center],['Сайты',()=>open('web')]]
+ [['Дом',()=>open('home')],['Файлы',()=>open('files')],['Скрин',snap],['Заметка',note],['Wi-Fi',()=>open('wifi')],['Настр.',()=>open('set')],['AR',()=>ar=!ar],['Центр',center],['Сайты',()=>open('web')]]
   .forEach(([l,f],i)=>btn(34+i*96,660,90,70,l,f,22));
  text(new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'  ·  '+batteryLabel+'  ·  '+weatherLabel,512,18,20,'center');
  if(Date.now()<msgT)text(msg,512,630,26,'center');tex.needsUpdate=true;
@@ -124,11 +124,11 @@ function handRotation(h){if(!h)return null;const x=h.j[5].position.clone().sub(h
 function down(id,reach){
  const h=ray.intersectObject(panel)[0];
  if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*768,b=B.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);if(b){click(h.point.x);b.fn();draw();return}if(app=='web'&&web.url&&x>40&&x<984&&y>130&&y<610){held[id]={x:x-40,y:y-130,start:y,last:y,moved:false};return}if(app!='home'&&y<616)return}
- let best,bd=.14;for(const o of objs){const d=ray.ray.distanceToPoint(o.g.position);if(d<bd){bd=d;best=o}}
- if(best){click(best.g.position.x);best.on=false;const h=hands[Number(id)],hq=handRotation(h);grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V(),handRot:hq,rot:best.g.quaternion.clone()}}
+ let best,bd=.24,alongBest=Infinity;for(const o of objs){const to=o.g.position.clone().sub(ray.ray.origin),along=to.dot(ray.ray.direction);if(along<.12)continue;const d=ray.ray.distanceToPoint(o.g.position);if(d<bd&&along<alongBest){bd=d;alongBest=along;best=o}}
+ if(best){click(best.g.position.x);best.on=false;const h=hands[Number(id)],hq=handRotation(h)||new T.Quaternion();grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:Math.max(.1,reach),last:best.g.position.clone(),t:performance.now(),vel:V(),handRot:hq,rot:best.g.quaternion.clone()}}
 }
 function drag(id,reach){const s=held[id];if(s){const h=ray.intersectObject(panel)[0];if(!h)return;const y=(1-h.uv.y)*768;if(Math.abs(y-s.start)>20)s.moved=true;if(s.moved)send({hv:'scroll',x:s.x,y:s.y,dy:(s.last-y)*1.5});s.last=y;return}const g=grabs[id];if(!g)return;const p=ray.ray.at(clamp(g.d*(reach/g.r)**2,.3,4),V()),t=performance.now();
- g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);const hq=handRotation(hands[Number(id)]);if(hq){const delta=hq.multiply(g.handRot.clone().invert());g.o.g.quaternion.copy(delta).multiply(g.rot)}}
+ g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);const hq=handRotation(hands[Number(id)]);if(hq&&g.handRot){const delta=hq.multiply(g.handRot.clone().invert());g.o.g.quaternion.copy(delta).multiply(g.rot)}}
 function up(id){const s=held[id];if(s){delete held[id];if(!s.moved){click(s.x/FW*2-1);send({hv:'tap',x:s.x,y:s.y})}return}const g=grabs[id];if(!g)return;g.o.v.copy(g.vel).clampLength(0,6);g.o.on=true;delete grabs[id]}
 function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position;
  if(S.grav)o.v.y-=9.8*dt;else{o.v.multiplyScalar(Math.pow(.2,dt));p.y+=Math.sin(t/500+i)*.04*dt}
@@ -143,12 +143,12 @@ let lm,lastV=-1;const hands=[],LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],
 const skin=[0,1,2,3,4,5].map(()=>new T.MeshBasicMaterial({transparent:true,opacity:.5})),ink=new T.MeshBasicMaterial({color:0x111111,side:1,transparent:true});
 const sg=new T.SphereGeometry(1,12,8),cg=new T.CylinderGeometry(1,1,1,10,1,true);
 function part(geo,f,p){const m=new T.Mesh(geo,skin[f]),o=new T.Mesh(geo,ink);m.renderOrder=1;o.renderOrder=2;geo==sg?o.scale.setScalar(1.22):o.scale.set(1.22,1,1.22);m.add(o);p.add(m);return m}
-function glove(){const g=new T.Group(),f=i=>i?Math.ceil(i/4):0;scene.add(g);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:segTexture,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.98}));cut.renderOrder=0;scene.add(cut);cut.visible=false;
- return{g,j:[...Array(21)].map((_,i)=>part(sg,f(i),g)),b:LINKS.map(([,b])=>part(cg,f(b),g)),hist:[],pinch:false,d:V(),cut,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0}))}}
+function convexHull2D(points){const p=[...points].sort((a,b)=>a.x-b.x||a.y-b.y);if(p.length<3)return p;const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x),lo=[],hi=[];for(const q of p){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(hi.length>1&&cross(hi.at(-2),hi.at(-1),q)<=0)hi.pop();hi.push(q)}lo.pop();hi.pop();return lo.concat(hi)}
+function glove(){const g=new T.Group(),f=i=>i?Math.ceil(i/4):0;scene.add(g);const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);cutTex.colorSpace=T.SRGBColorSpace;const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide,toneMapped:false}));cut.renderOrder=3;scene.add(cut);cut.visible=false;
+ return{g,j:[...Array(21)].map((_,i)=>part(sg,f(i),g)),b:LINKS.map(([,b])=>part(cg,f(b),g)),hist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0}))}}
 async function initHands(){
  v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
- // Сегментация силуэта человека: из неё вырезаем локальные области вокруг кистей.
- try{const base=CDN+'@mediapipe/tasks-vision@0.10.14';const {ImageSegmenter,FilesetResolver}=await import(base+'/vision_bundle.mjs');const fs=await FilesetResolver.forVisionTasks(base+'/wasm');segmenter=await ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',delegate:'GPU'},runningMode:'VIDEO',outputCategoryMask:true,outputConfidenceMasks:false});segCanvas=document.createElement('canvas');segCanvas.width=256;segCanvas.height=256;segCtx=segCanvas.getContext('2d');segTexture=new T.CanvasTexture(segCanvas);segTexture.colorSpace=T.SRGBColorSpace;}catch(e){console.warn('Hand cutout segmentation unavailable',e)}
+ // Camera hand cutouts are built from the live video and the 21 hand landmarks.
  const base=CDN+'@mediapipe/tasks-vision@0.10.14',have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
  const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
  const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
@@ -157,7 +157,6 @@ async function initHands(){
 }
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;
- let personMask=null;if(segmenter&&!segBusy&&performance.now()-segLast>100){segBusy=true;segLast=performance.now();try{const sr=segmenter.segmentForVideo(v,performance.now());personMask=sr.categoryMask?.getAsUint8Array?.()||null;if(personMask){segCtx.clearRect(0,0,256,256);const im=segCtx.createImageData(256,256);for(let k=0;k<personMask.length;k++){const a=personMask[k]>0?255:0;im.data[k*4]=255;im.data[k*4+1]=255;im.data[k*4+2]=255;im.data[k*4+3]=a}segCtx.putImageData(im,0,0);segTexture.needsUpdate=true;segReady=true}sr.close?.()}catch(e){console.warn(e)}finally{segBusy=false}}
  for(let h=0;h<2;h++){const s=r.landmarks[h],H=hands[h]||=glove();
   if(!s){H.g.visible=false;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
   const w=r.worldLandmarks[h],px=Math.hypot((s[9].x-s[0].x)*vw,(s[9].y-s[0].y)*vh),Z=clamp(f*Math.hypot(w[9].x-w[0].x,w[9].y-w[0].y)/px,.25,.8);
@@ -165,8 +164,8 @@ function track(){
   /* 6DoF: текущий кадр против 15 прошлых */
   const speed=H.hist.length?now[9].distanceTo(H.hist.at(-1)[9]):0;H.hist.push(now);if(H.hist.length>16)H.hist.shift();
   const tau=clamp((.02/(speed+.002))*(S.dof/16),.4,12),pts=now.map((_,i)=>{const a=V();let s=0;H.hist.forEach((q,n)=>{const k=Math.exp(-(H.hist.length-1-n)/tau);a.addScaledVector(q[i],k);s+=k});return cam.localToWorld(a.divideScalar(s))});
-  const size=pts[0].distanceTo(pts[9]);H.g.visible=S.gloves;H.cut.visible=!S.gloves&&!!segTexture&&segReady;
-  if(H.cut.visible){const xs=s.map(p=>p.x),ys=s.map(p=>p.y),minX=clamp(Math.min(...xs)-.12,0,1),maxX=clamp(Math.max(...xs)+.12,0,1),minY=clamp(Math.min(...ys)-.14,0,1),maxY=clamp(Math.max(...ys)+.14,0,1);const sx=Math.floor(minX*vw),sy=Math.floor(minY*vh),sw=Math.max(1,Math.ceil((maxX-minX)*vw)),sh=Math.max(1,Math.ceil((maxY-minY)*vh));const tmp=document.createElement('canvas');tmp.width=256;tmp.height=256;const tc=tmp.getContext('2d');tc.drawImage(v,sx,sy,sw,sh,0,0,256,256);const mask=document.createElement('canvas');mask.width=256;mask.height=256;const mc=mask.getContext('2d');mc.drawImage(segCanvas,0,0);const pixels=mc.getImageData(0,0,256,256);for(let q=0;q<pixels.data.length;q+=4){const alpha=pixels.data[q+3];pixels.data[q+3]=alpha>0?255:0}mc.putImageData(pixels,0,0);tc.globalCompositeOperation='destination-in';tc.drawImage(mask,0,0);const ct=new T.CanvasTexture(tmp);ct.colorSpace=T.SRGBColorSpace;H.cut.material.map?.dispose?.();H.cut.material.map=ct;H.cut.material.needsUpdate=true;const center=pts[0].clone().add(pts[9]).multiplyScalar(.5);H.cut.position.copy(center);H.cut.quaternion.copy(cam.quaternion);H.cut.scale.set(size*3.4,size*3.4*sh/sw,1);}
+  const size=pts[0].distanceTo(pts[9]);H.g.visible=S.gloves;H.cut.visible=!S.gloves;
+  if(H.cut.visible){const points=s.map(p=>({x:p.x*vw,y:p.y*vh}));const minX=clamp(Math.min(...points.map(p=>p.x))-vw*.055,0,vw-1),maxX=clamp(Math.max(...points.map(p=>p.x))+vw*.055,minX+1,vw),minY=clamp(Math.min(...points.map(p=>p.y))-vh*.055,0,vh-1),maxY=clamp(Math.max(...points.map(p=>p.y))+vh*.055,minY+1,vh);const sw=maxX-minX,sh=maxY-minY,ctx=H.cutCtx;ctx.clearRect(0,0,256,256);ctx.save();ctx.beginPath();const poly=points.map(p=>({x:(p.x-minX)/sw*256,y:(p.y-minY)/sh*256}));const hull=convexHull2D(poly);if(hull.length>2){ctx.moveTo(hull[0].x,hull[0].y);for(let q=1;q<hull.length;q++)ctx.lineTo(hull[q].x,hull[q].y);ctx.closePath();ctx.clip();ctx.drawImage(v,minX,minY,sw,sh,0,0,256,256)}ctx.restore();H.cutTex.needsUpdate=true;const center=pts[0].clone().add(pts[9]).multiplyScalar(.5);H.cut.position.copy(center);H.cut.quaternion.copy(cam.quaternion);const worldW=Math.max(size*2.5,Math.abs(pts[5].distanceTo(pts[17]))*1.5),worldH=Math.max(size*3.1,worldW*sh/sw);H.cut.scale.set(worldW,worldH,1);}
   pts.forEach((p,i)=>{H.j[i].position.copy(p);H.j[i].scale.setScalar(size*(i%4==0&&i?.09:.12))});
   LINKS.forEach(([a,b],i)=>{const m=H.b[i],d=pts[b].clone().sub(pts[a]),n=d.length();m.position.copy(pts[a]).addScaledVector(d,.5);m.scale.set(size*.11,n,size*.11);m.quaternion.setFromUnitVectors(Y,d.normalize())});
   const tip=pts[4].clone().add(pts[8]).multiplyScalar(.5),reach=tip.distanceTo(cam.position),ratio=pts[4].distanceTo(pts[8])/size,was=H.pinch;
