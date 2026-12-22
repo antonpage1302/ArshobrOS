@@ -1,0 +1,1 @@
+const APP='https://antonpage1302.github.io/ArshobrOS';
