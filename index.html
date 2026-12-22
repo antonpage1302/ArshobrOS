@@ -124,7 +124,7 @@ function drawSetup(){
  text('ARSHOBR OS  ·  QUEST-STYLE SPATIAL INTERFACE',512,754,12,'center');
 }
 function launchSystem(){
- setupMode=false;S.done=true;keep();if(!ac)ac=new AudioContext();vr=true;awake();startHud();
+ setupMode=false;S.done=true;keep();try{const AC=window.AudioContext||window.webkitAudioContext;if(!ac&&AC)ac=new AC();ac?.resume?.().catch(()=>{})}catch(e){console.warn('Audio unavailable:',e)}vr=true;awake();startHud();
  window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
  toast('Система запущена. Поверни телефон горизонтально и установи его в шлем.');
  setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен HTTPS и Chrome')},5000);
@@ -178,7 +178,7 @@ function center(){const f=V(0,0,-1).applyQuaternion(raw);yaw0=Math.atan2(-f.x,-f
 
 /* луч, захват и бросок */
 const ray=new T.Raycaster(),grabs={};let ac;
-function click(x){const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}
+function click(x){try{const AC=window.AudioContext||window.webkitAudioContext;if(!ac){if(!AC)return;ac=new AC()}if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}catch(e){console.warn('Audio feedback unavailable:',e)}}
 function handRotation(h){if(!h)return null;const x=h.j[5].position.clone().sub(h.j[17].position).normalize(),y=h.j[9].position.clone().sub(h.j[0].position).normalize(),z=x.clone().cross(y).normalize();if(z.lengthSq()<.001)return null;y.copy(z).cross(x).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
 function down(id,reach){
  const h=ray.intersectObject(panel)[0];
