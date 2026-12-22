@@ -120,14 +120,15 @@ function center(){const f=V(0,0,-1).applyQuaternion(raw);yaw0=Math.atan2(-f.x,-f
 /* луч, захват и бросок */
 const ray=new T.Raycaster(),grabs={};let ac;
 function click(x){const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}
+function handRotation(h){if(!h)return null;const x=h.j[5].position.clone().sub(h.j[17].position).normalize(),y=h.j[9].position.clone().sub(h.j[0].position).normalize(),z=x.clone().cross(y).normalize();if(z.lengthSq()<.001)return null;y.copy(z).cross(x).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
 function down(id,reach){
  const h=ray.intersectObject(panel)[0];
  if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*768,b=B.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);if(b){click(h.point.x);b.fn();draw();return}if(app=='web'&&web.url&&x>40&&x<984&&y>130&&y<610){held[id]={x:x-40,y:y-130,start:y,last:y,moved:false};return}if(app!='home'&&y<616)return}
  let best,bd=.14;for(const o of objs){const d=ray.ray.distanceToPoint(o.g.position);if(d<bd){bd=d;best=o}}
- if(best){click(best.g.position.x);best.on=false;const h=hands[Number(id)];const angle=h?Math.atan2(h.j[5].position.y-h.j[0].position.y,h.j[5].position.x-h.j[0].position.x):0;grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V(),angle,rot:best.g.quaternion.clone()}}
+ if(best){click(best.g.position.x);best.on=false;const h=hands[Number(id)],hq=handRotation(h);grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V(),handRot:hq,rot:best.g.quaternion.clone()}}
 }
 function drag(id,reach){const s=held[id];if(s){const h=ray.intersectObject(panel)[0];if(!h)return;const y=(1-h.uv.y)*768;if(Math.abs(y-s.start)>20)s.moved=true;if(s.moved)send({hv:'scroll',x:s.x,y:s.y,dy:(s.last-y)*1.5});s.last=y;return}const g=grabs[id];if(!g)return;const p=ray.ray.at(clamp(g.d*(reach/g.r)**2,.3,4),V()),t=performance.now();
- g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);const h=hands[Number(id)];if(h){const a=Math.atan2(h.j[5].position.y-h.j[0].position.y,h.j[5].position.x-h.j[0].position.x);g.o.g.quaternion.copy(g.rot).multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),a-g.angle))}}
+ g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);const hq=handRotation(hands[Number(id)]);if(hq){const delta=hq.multiply(g.handRot.clone().invert());g.o.g.quaternion.copy(delta).multiply(g.rot)}}
 function up(id){const s=held[id];if(s){delete held[id];if(!s.moved){click(s.x/FW*2-1);send({hv:'tap',x:s.x,y:s.y})}return}const g=grabs[id];if(!g)return;g.o.v.copy(g.vel).clampLength(0,6);g.o.on=true;delete grabs[id]}
 function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position;
  if(S.grav)o.v.y-=9.8*dt;else{o.v.multiplyScalar(Math.pow(.2,dt));p.y+=Math.sin(t/500+i)*.04*dt}
