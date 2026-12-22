@@ -6,16 +6,16 @@
 
 ArshobrOS is an experimental browser-based spatial and VR environment.
 
-## Project contents
+## Files currently added
 
-- `index.html` — main web application.
 - `sw.js` — service worker and asset caching.
-- `scripts/server.py` — optional local Android helper server.
 - `scripts/arshobr-extension/` — browser extension source files.
+
+The main application (`index.html`) and optional local helper server (`scripts/server.py`) are not yet present in this repository.
 
 ## Hosting
 
-The static web app can be published with GitHub Pages. The optional Python helper server cannot run on GitHub Pages because Pages only serves static content.
+GitHub Pages can host the static web application once `index.html` is added. The optional Python helper server cannot run on GitHub Pages because Pages only serves static content.
 
 ## Version history
 
