@@ -11,7 +11,7 @@ button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid
 const local=(a,b)=>import(a).catch(()=>import(b)), CDN='https://cdn.jsdelivr.net/npm/';
 const T=await local('./vendor/three.module.js',CDN+'three@0.160.0/build/three.module.js');
 const $=id=>document.getElementById(id), v=$('v'), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=T.MathUtils.clamp;
-let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{}
+let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2,gloves:true,dof:16}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{}
 const keep=()=>{try{localStorage.arsh=JSON.stringify(S)}catch{}};
 if(location.hash.length>1){localStorage.tok=location.hash.slice(1);history.replaceState(0,'','./')}
 const api=async(p,o={})=>{const r=await fetch((location.hostname.endsWith('github.io')?'http://127.0.0.1:8080':'')+'/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
@@ -86,10 +86,10 @@ function draw(){
  if(app=='wifi'){nets.slice(0,5).forEach((n,i)=>btn(52,120+i*78,920,68,n.ssid+'  ('+n.sec+')',()=>n.sec=='open'?join(n,''):ask('Пароль: '+n.ssid,p=>join(n,p)),28));
   btn(52,535,290,62,'Обновить',()=>open('wifi'));btn(360,535,290,62,'Включить',()=>wifi({on:true}));btn(668,535,290,62,'Выключить',()=>wifi({on:false}))}
  if(app=='set'){text('IPD: '+S.ipd+' мм',52,150);btn(400,120,120,62,'−',()=>ipd(-1));btn(540,120,120,62,'+',()=>ipd(1));
-  [['Громкость: '+(S.vol=='ipd'?'меняет IPD':'звук'),()=>S.vol=S.vol=='ipd'?'sound':'ipd'],['Гравитация: '+(S.grav?'есть':'левитация'),()=>S.grav=!S.grav],['Стекло с блюром: '+(S.glass?'да':'нет'),()=>S.glass=!S.glass],['Линзы Cardboard: '+['выкл','слабо','средне','сильно'][S.lens],()=>S.lens=(S.lens+1)%4],['Вернуть предметы на место',()=>objs.forEach(o=>{o.g.position.copy(o.home);o.g.rotation.set(0,0,0);o.on=false})]]
+  [['Перчатки: '+(S.gloves?'включены':'выключены'),()=>S.gloves=!S.gloves],['Сравнение кадров 6DoF: '+S.dof+' (15–71)',()=>{const a=[15,16,21,34,71],i=a.indexOf(S.dof);S.dof=a[(i+1)%a.length]}],['Громкость: '+(S.vol=='ipd'?'меняет IPD':'звук'),()=>S.vol=S.vol=='ipd'?'sound':'ipd'],['Гравитация: '+(S.grav?'есть':'левитация'),()=>S.grav=!S.grav],['Стекло с блюром: '+(S.glass?'да':'нет'),()=>S.glass=!S.glass],['Линзы Cardboard: '+['выкл','слабо','средне','сильно'][S.lens],()=>S.lens=(S.lens+1)%4],['Вернуть предметы на место',()=>objs.forEach(o=>{o.g.position.copy(o.home);o.g.rotation.set(0,0,0);o.on=false})]]
   .forEach(([l,f],i)=>btn(52,205+i*85,920,70,l,()=>{f();keep();draw()}))}
  rr(20,645,984,100,50,'#14203ccc');
- [['Дом',()=>open('home')],['Файлы',()=>open('files')],['Скрин',snap],['Заметка',note],['Wi-Fi',()=>open('wifi')],['⚙',()=>open('set')],['AR',()=>ar=!ar],['Центр',center],['2D',()=>vr=!vr],['Сайты',()=>open('web')]]
+ [['Дом',()=>open('home')],['Файлы',()=>open('files')],['Скрин',snap],['Заметка',note],['Wi-Fi',()=>open('wifi')],['⚙',()=>open('set')],['AR',()=>ar=!ar],['Центр',center],['Сайты',()=>open('web')]]
   .forEach(([l,f],i)=>btn(34+i*96,660,90,70,l,f,22));
  if(Date.now()<msgT)text(msg,512,630,26,'center');tex.needsUpdate=true;
 }
@@ -155,7 +155,7 @@ function track(){
   const now=s.map(p=>{const d=Z*(1+p.z*vw/f);return V((p.x-.5)*vw/f*d,(.5-p.y)*vh/f*d,-d)});
   /* 6DoF: текущий кадр против 15 прошлых */
   const speed=H.hist.length?now[9].distanceTo(H.hist.at(-1)[9]):0;H.hist.push(now);if(H.hist.length>16)H.hist.shift();
-  const tau=clamp(.02/(speed+.002),.4,5),pts=now.map((_,i)=>{const a=V();let s=0;H.hist.forEach((q,n)=>{const k=Math.exp(-(H.hist.length-1-n)/tau);a.addScaledVector(q[i],k);s+=k});return cam.localToWorld(a.divideScalar(s))});
+  const tau=clamp((.02/(speed+.002))*(S.dof/16),.4,12),pts=now.map((_,i)=>{const a=V();let s=0;H.hist.forEach((q,n)=>{const k=Math.exp(-(H.hist.length-1-n)/tau);a.addScaledVector(q[i],k);s+=k});return cam.localToWorld(a.divideScalar(s))});
   const size=pts[0].distanceTo(pts[9]);H.g.visible=true;
   pts.forEach((p,i)=>{H.j[i].position.copy(p);H.j[i].scale.setScalar(size*(i%4==0&&i?.09:.12))});
   LINKS.forEach(([a,b],i)=>{const m=H.b[i],d=pts[b].clone().sub(pts[a]),n=d.length();m.position.copy(pts[a]).addScaledVector(d,.5);m.scale.set(size*.11,n,size*.11);m.quaternion.setFromUnitVectors(Y,d.normalize())});
@@ -234,7 +234,7 @@ function renderEye(x,w,H){
 }
 R.setAnimationLoop(t=>{
  const dt=Math.min(.05,(t-prev)/1000);prev=t;try{track()}catch(e){console.error(e)}if(vr)pad(dt);reticle.visible=vr&&coarse;if(gazing){gazeRay();drag('m',1)}physics(dt,t);
- skin.forEach((m,i)=>m.color.setHSL((t/4000+i/6)%1,1,.55));
+ skin.forEach((m,i)=>{m.color.setHSL((t/4000+i/6)%1,1,.55);m.visible=S.gloves});
  const W=innerWidth,H=innerHeight;if(E.width!=Math.floor(W*R.getPixelRatio())||E.height!=Math.floor(H*R.getPixelRatio()))R.setSize(W,H);
  const[L,w]=vr?eyes():[[0],W],camOn=ar&&v.videoWidth;house.visible=!camOn;scene.background=camOn?vt:null;
  cam.fov=camOn?2*Math.atan(H/(1.5*v.videoWidth*Math.max(w/v.videoWidth,H/v.videoHeight)))*180/Math.PI:72;
