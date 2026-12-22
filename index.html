@@ -146,12 +146,32 @@ E.onpointerdown=e=>{gazing=vr&&coarse;gazing?gazeRay():mouse(e);down('m',1)};E.o
 
 /* руки и радужные перчатки */
 let lm,lastV=-1;const hands=[],LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
-const skin=[0,1,2,3,4,5].map(()=>new T.MeshBasicMaterial({transparent:true,opacity:.5})),ink=new T.MeshBasicMaterial({color:0x111111,side:1,transparent:true});
-const sg=new T.SphereGeometry(1,12,8),cg=new T.CylinderGeometry(1,1,1,10,1,true);
-function part(geo,f,p){const m=new T.Mesh(geo,skin[f]),o=new T.Mesh(geo,ink);m.renderOrder=1;o.renderOrder=2;geo==sg?o.scale.setScalar(1.22):o.scale.set(1.22,1,1.22);m.add(o);p.add(m);return m}
-function convexHull2D(points){const p=[...points].sort((a,b)=>a.x-b.x||a.y-b.y);if(p.length<3)return p;const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x),lo=[],hi=[];for(const q of p){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(hi.length>1&&cross(hi.at(-2),hi.at(-1),q)<=0)hi.pop();hi.push(q)}lo.pop();hi.pop();return lo.concat(hi)}
-function glove(){const g=new T.Group(),f=i=>i?Math.ceil(i/4):0;scene.add(g);const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);cutTex.colorSpace=T.SRGBColorSpace;const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide,toneMapped:false}));cut.renderOrder=3;scene.add(cut);cut.visible=false;
- return{g,j:[...Array(21)].map((_,i)=>part(sg,f(i),g)),b:LINKS.map(([,b])=>part(cg,f(b),g)),hist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0}))}}
+const skin=[0,1,2,3,4,5].map(()=>new T.MeshStandardMaterial({color:0xd5a987,roughness:.72,metalness:0})),gloveMat=new T.MeshPhysicalMaterial({color:0x77dfff,roughness:.22,metalness:.28,transparent:true,opacity:.48,clearcoat:1,emissive:0x123b58,emissiveIntensity:.35}),sg=new T.SphereGeometry(1,20,16),cg=new T.CylinderGeometry(1,1,1,16,1,false);
+function part(geo,f,p){const m=new T.Mesh(geo,skin[f]);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
+function makeController(side){
+ const g=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,24,18),new T.MeshStandardMaterial({color:0x252b35,roughness:.32,metalness:.25}));
+ body.scale.set(.075,.105,.045);g.add(body);
+ const grip=new T.Mesh(new T.CapsuleGeometry(.027,.16,5,12),new T.MeshStandardMaterial({color:0x171c25,roughness:.5}));grip.position.set(0,-.12,.015);grip.rotation.x=-.22;g.add(grip);
+ const ring=new T.Mesh(new T.TorusGeometry(.09,.008,8,40),new T.MeshStandardMaterial({color:0x63d9ff,emissive:0x167da8,emissiveIntensity:1.1,roughness:.25}));ring.position.z=-.012;g.add(ring);
+ const stick=new T.Mesh(new T.CylinderGeometry(.018,.02,.018,16),new T.MeshStandardMaterial({color:0x8995a7,metalness:.5,roughness:.3}));stick.position.set(side*.032,.035,.045);g.add(stick);
+ for(let i=0;i<4;i++){const b=new T.Mesh(new T.SphereGeometry(.012,12,10),new T.MeshStandardMaterial({color:[0x4e9cff,0x55d68b,0xf1c75b,0xe878a5][i],emissive:0x18202b}));b.position.set(side*.025+(i%2)*.025,.005-Math.floor(i/2)*.025,.045);g.add(b)}
+ scene.add(g);g.visible=false;return g;
+}
+const controllerModels=[makeController(-1),makeController(1)],handAnchors=[null,null];
+function connectedPad(){try{return [...(navigator.getGamepads?.()||[])].some(p=>p&&p.connected)}catch{return false}}
+function updateControllerModels(){
+ const on=connectedPad();
+ controllerModels.forEach((g,i)=>{g.visible=on;if(!on)return;
+  if(handAnchors[i])g.position.copy(handAnchors[i]);
+  else g.position.copy(cam.position).add(new T.Vector3(i? .22:-.22,-.18,-.72).applyQuaternion(cam.quaternion));
+  g.quaternion.copy(cam.quaternion);
+ });
+ hands.forEach(H=>{if(H){H.g.visible=!on&&H.hasHand;H.cut.visible=false}});
+}
+function glove(){const g=new T.Group(),palm=part(sg,0,g);palm.scale.set(.12,.16,.055);
+ const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide}));scene.add(g,cut);cut.visible=false;
+ const H={g,palm,j:[...Array(21)].map((_,i)=>part(sg,i?Math.ceil(i/4):0,g)),b:LINKS.map(([,b])=>part(cg,Math.ceil(b/4),g)),hist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0})),hasHand:false};
+ return H}
 async function initHands(){
  v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
  // Camera hand cutouts are built from the live video and the 21 hand landmarks.
@@ -164,16 +184,19 @@ async function initHands(){
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;
  for(let h=0;h<2;h++){const s=r.landmarks[h],H=hands[h]||=glove();
-  if(!s){H.g.visible=false;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
+  if(!s){H.hasHand=false;H.g.visible=false;H.cut.visible=false;handAnchors[h]=null;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
+  H.hasHand=true;
   const w=r.worldLandmarks[h],px=Math.hypot((s[9].x-s[0].x)*vw,(s[9].y-s[0].y)*vh),Z=clamp(f*Math.hypot(w[9].x-w[0].x,w[9].y-w[0].y)/px,.25,.8);
   const now=s.map(p=>{const d=Z*(1+p.z*vw/f);return V((p.x-.5)*vw/f*d,(.5-p.y)*vh/f*d,-d)});
   /* 6DoF: текущий кадр против 15 прошлых */
   const speed=H.hist.length?now[9].distanceTo(H.hist.at(-1)[9]):0;H.hist.push(now);if(H.hist.length>16)H.hist.shift();
   const tau=clamp((.02/(speed+.002))*(S.dof/16),.4,12),pts=now.map((_,i)=>{const a=V();let s=0;H.hist.forEach((q,n)=>{const k=Math.exp(-(H.hist.length-1-n)/tau);a.addScaledVector(q[i],k);s+=k});return cam.localToWorld(a.divideScalar(s))});
-  const size=pts[0].distanceTo(pts[9]);H.g.visible=S.gloves;H.cut.visible=!S.gloves;
+  const size=pts[0].distanceTo(pts[9]);handAnchors[h]=pts[0].clone();H.g.visible=!connectedPad();H.cut.visible=false;
+  const across=pts[17].clone().sub(pts[5]),forward=pts[9].clone().sub(pts[0]);H.palm.position.copy(pts[0].clone().lerp(pts[9],.48));H.palm.quaternion.setFromUnitVectors(Y,forward.clone().normalize());H.palm.scale.set(Math.max(size*.78,across.length()*.58),size*.92,size*.34);H.palm.material=S.gloves?gloveMat:skin[0];
+  H.j.forEach((m,i)=>{m.material=S.gloves?gloveMat:skin[Math.min(5,Math.floor(i/4))]});H.b.forEach(m=>m.material=S.gloves?gloveMat:skin[2]);
   if(H.cut.visible){const points=s.map(p=>({x:p.x*vw,y:p.y*vh}));const padX=vw*.035,padY=vh*.035,minX=clamp(Math.min(...points.map(p=>p.x))-padX,0,vw-1),maxX=clamp(Math.max(...points.map(p=>p.x))+padX,minX+1,vw),minY=clamp(Math.min(...points.map(p=>p.y))-padY,0,vh-1),maxY=clamp(Math.max(...points.map(p=>p.y))+padY,minY+1,vh);const sw=maxX-minX,sh=maxY-minY,ctx=H.cutCtx;ctx.clearRect(0,0,256,256);const poly=points.map(p=>({x:(p.x-minX)/sw*256,y:(p.y-minY)/sh*256}));const palm=Math.max(10,Math.hypot(poly[5].x-poly[17].x,poly[5].y-poly[17].y)*.30);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.globalCompositeOperation='source-over';for(const[a,b]of LINKS){ctx.lineWidth=a===0?palm*.88:palm*.62;ctx.beginPath();ctx.moveTo(poly[a].x,poly[a].y);ctx.lineTo(poly[b].x,poly[b].y);ctx.stroke()}for(let i=0;i<21;i++){const radius=(i===0||i===5||i===9||i===13||i===17)?palm*.48:palm*.34;ctx.beginPath();ctx.arc(poly[i].x,poly[i].y,radius,0,Math.PI*2);ctx.fill()}ctx.beginPath();ctx.ellipse((poly[0].x+poly[5].x+poly[9].x+poly[13].x+poly[17].x)/5,(poly[0].y+poly[5].y+poly[9].y+poly[13].y+poly[17].y)/5,palm*1.05,palm*1.3,0,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-in';ctx.drawImage(v,minX,minY,sw,sh,0,0,256,256);ctx.restore();H.cutTex.needsUpdate=true;const center=pts[0].clone().add(pts[9]).multiplyScalar(.5);H.cut.position.copy(center);H.cut.quaternion.copy(cam.quaternion);const worldW=Math.max(size*2.35,Math.abs(pts[5].distanceTo(pts[17]))*1.55),worldH=Math.max(size*3.0,worldW*sh/sw);H.cut.scale.set(worldW,worldH,1);}
-  pts.forEach((p,i)=>{H.j[i].position.copy(p);H.j[i].scale.setScalar(size*(i%4==0&&i?.09:.12))});
-  LINKS.forEach(([a,b],i)=>{const m=H.b[i],d=pts[b].clone().sub(pts[a]),n=d.length();m.position.copy(pts[a]).addScaledVector(d,.5);m.scale.set(size*.11,n,size*.11);m.quaternion.setFromUnitVectors(Y,d.normalize())});
+  pts.forEach((p,i)=>{H.j[i].position.copy(p);const base=i===0||[5,9,13,17].includes(i)?size*.16:size*.105;H.j[i].scale.set(base,base,base)});
+  LINKS.forEach(([a,b],i)=>{const m=H.b[i],d=pts[b].clone().sub(pts[a]),n=d.length(),finger=a===0?size*.105:size*.078;m.position.copy(pts[a]).addScaledVector(d,.5);m.scale.set(finger,n*.68,finger);m.quaternion.setFromUnitVectors(Y,d.normalize())});
   const tip=pts[4].clone().add(pts[8]).multiplyScalar(.5),reach=tip.distanceTo(cam.position),ratio=pts[4].distanceTo(pts[8])/size,was=H.pinch;
   H.pinch=was?ratio<.5:ratio<.28;ray.set(cam.position,tip.sub(cam.position).normalize());
   const hit=ray.intersectObject(panel)[0];scene.add(H.cur);H.cur.position.copy(hit?hit.point:ray.ray.at(1.2,V()));H.cur.scale.setScalar(.008);
@@ -250,7 +273,7 @@ function renderEye(x,w,H){
 }
 R.setAnimationLoop(t=>{
  const dt=Math.min(.05,(t-prev)/1000);prev=t;try{track()}catch(e){console.error(e)}if(vr)pad(dt);reticle.visible=vr&&coarse;if(gazing){gazeRay();drag('m',1)}physics(dt,t);
- skin.forEach((m,i)=>{m.color.setHSL((t/4000+i/6)%1,1,.55);m.visible=S.gloves});
+ updateControllerModels();
  const W=innerWidth,H=innerHeight;if(E.width!=Math.floor(W*R.getPixelRatio())||E.height!=Math.floor(H*R.getPixelRatio()))R.setSize(W,H);
  const[L,w]=vr?eyes():[[0],W],camOn=ar&&v.videoWidth;house.visible=!camOn;scene.background=camOn?vt:null;
  cam.fov=camOn?2*Math.atan(H/(1.5*v.videoWidth*Math.max(w/v.videoWidth,H/v.videoHeight)))*180/Math.PI:72;
