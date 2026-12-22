@@ -101,7 +101,7 @@ function drawSetup(){
   rr(82,430,860,76,20,'#ffffff12');text('✦',116,468,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,468,22);
   btn(82,530,300,58,'Проверить руки',()=>initHands().then(()=>{setupCamera='Камера включена, загружается распознавание рук…';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),18);
   setupText(setupCamera,410,542,280,24,'16px system-ui','#a9c5eb');
-  btn(710,530,232,58,'▶  СТАРТ',()=>launchSystem(),24);
+  setupText('Можно запустить систему сразу или сначала проверить камеру.',410,584,500,22,'16px system-ui','#a9c5eb');
  }else if(setupStep===1){
   setupText('Положи телефон в Cardboard-совместимый шлем и подстрой расстояние между изображениями. Выбирай комфортное значение, не заставляй глаза напрягаться.',84,340,820,36,'23px system-ui');
   rr(84,468,856,112,20,'#ffffff12');text('Межзрачковое расстояние (IPD)',112,498,20);text(S.ipd+' мм',820,498,28,'right');
@@ -118,7 +118,8 @@ function drawSetup(){
   btn(650,490,260,58,'Громкость: '+(S.vol==='ipd'?'IPD':'звук'),()=>{S.vol=S.vol==='ipd'?'sound':'ipd';keep();draw()},18);
  }
  btn(82,674,190,62,'Назад',()=>{setupStep=Math.max(0,setupStep-1);draw()},22);
- btn(710,674,232,62,setupStep===3?'Запустить систему':'Продолжить  ›',()=>{if(setupStep<3){setupStep++;draw()}else launchSystem()},21);
+ if(setupStep<3)btn(340,674,250,62,'Продолжить  ›',()=>{setupStep++;draw()},21);
+ btn(710,674,232,62,'▶  СТАРТ',()=>launchSystem(),23);
  for(let i=0;i<4;i++){c.fillStyle=i===setupStep?'#9acbff':'#ffffff44';c.beginPath();c.arc(492+i*18,705,i===setupStep?5:3,0,Math.PI*2);c.fill()}
  text('ARSHOBR OS  ·  QUEST-STYLE SPATIAL INTERFACE',512,754,12,'center');
 }
@@ -224,16 +225,28 @@ function glove(){const g=new T.Group(),palm=part(sg,0,g);palm.scale.set(.12,.16,
  const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide}));scene.add(g,cut);cut.visible=false;
  const H={g,palm,j:[...Array(21)].map((_,i)=>part(sg,i?Math.ceil(i/4):0,g)),b:LINKS.map(([,b])=>part(cg,Math.ceil(b/4),g)),hist:[],poseHist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0})),hasHand:false};
  return H}
+let handInitPromise=null;
 async function initHands(){
- if(lm)return;
- if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');
- v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
- // Camera hand cutouts are built from the live video and the 21 hand landmarks.
- const base=CDN+'@mediapipe/tasks-vision@0.10.14',have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
- const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
- const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
- const make=delegate=>HandLandmarker.createFromOptions(fs,{runningMode:'VIDEO',numHands:2,baseOptions:{delegate,modelAssetPath:have?'./vendor/hand_landmarker.task':'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'}});
- lm=await make('GPU').catch(()=>make('CPU'));
+ if(lm)return lm;
+ if(handInitPromise)return handInitPromise;
+ handInitPromise=(async()=>{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна. Открой сайт по HTTPS в Chrome.');
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}}})}
+  catch(first){try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})}catch(second){throw Error('Нет доступа к камере: '+(second.message||first.message))}}
+  v.srcObject=stream;
+  try{await v.play()}catch(e){stream.getTracks().forEach(t=>t.stop());v.srcObject=null;throw Error('Не удалось запустить видеопоток: '+e.message)}
+  const base=CDN+'@mediapipe/tasks-vision@0.10.14';
+  const have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
+  const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
+  const model=have?'./vendor/hand_landmarker.task':'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const make=delegate=>HandLandmarker.createFromOptions(fs,{runningMode:'VIDEO',numHands:2,baseOptions:{delegate,modelAssetPath:model}});
+  lm=await make('GPU').catch(()=>make('CPU'));
+  return lm;
+ })();
+ try{return await handInitPromise}catch(e){if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}throw e}
+ finally{handInitPromise=null}
 }
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;
