@@ -1,4 +1,4 @@
-const C='arshobr-v36', MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
+const C='arshobr-v37', MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
 const NEED=['./','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',MP+'vision_bundle.mjs',
  ...['internal','nosimd_internal'].flatMap(n=>['js','wasm'].map(x=>MP+'wasm/vision_wasm_'+n+'.'+x)),
  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
