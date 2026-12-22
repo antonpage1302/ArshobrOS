@@ -87,7 +87,9 @@ function drawSetup(){
  text(labels[setupStep],82,210,15);setupText(titles[setupStep],82,250,850,48,'bold 42px system-ui','#ffffff');
  if(setupStep===0){
   setupText('Это начальная настройка прямо внутри VR-пространства. После неё ты попадёшь в ту же самую систему, без перезагрузки интерфейса.',84,340,820,36,'25px system-ui');
-  rr(82,430,860,76,20,'#ffffff12');text('✦',116,468,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,468,22);\n  btn(82,530,300,58,'Включить управление руками',()=>initHands().then(()=>{setupCamera='Руки отслеживаются. Сведи большой и указательный пальцы для нажатия.';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),17);\n  setupText(setupCamera,410,542,520,24,'17px system-ui','#a9c5eb');
+  rr(82,430,860,76,20,'#ffffff12');text('✦',116,468,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,468,22);
+  btn(82,530,300,58,'Включить управление руками',()=>initHands().then(()=>{setupCamera='Руки отслеживаются. Сведи большой и указательный пальцы для нажатия.';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),17);
+  setupText(setupCamera,410,542,520,24,'17px system-ui','#a9c5eb');
  }else if(setupStep===1){
   setupText('Положи телефон в Cardboard-совместимый шлем и подстрой расстояние между изображениями. Выбирай комфортное значение, не заставляй глаза напрягаться.',84,340,820,36,'23px system-ui');
   rr(84,468,856,112,20,'#ffffff12');text('Межзрачковое расстояние (IPD)',112,498,20);text(S.ipd+' мм',820,498,28,'right');
@@ -210,7 +212,9 @@ function glove(){const g=new T.Group(),palm=part(sg,0,g);palm.scale.set(.12,.16,
  const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide}));scene.add(g,cut);cut.visible=false;
  const H={g,palm,j:[...Array(21)].map((_,i)=>part(sg,i?Math.ceil(i/4):0,g)),b:LINKS.map(([,b])=>part(cg,Math.ceil(b/4),g)),hist:[],poseHist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0})),hasHand:false};
  return H}
-async function initHands(){\n if(lm)return;\n if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');
+async function initHands(){
+ if(lm)return;
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');
  v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
  // Camera hand cutouts are built from the live video and the 21 hand landmarks.
  const base=CDN+'@mediapipe/tasks-vision@0.10.14',have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
