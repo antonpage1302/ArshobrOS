@@ -65,6 +65,9 @@ const ui=new T.Group();ui.position.set(0,1.45,-1.3);scene.add(ui);
 const panel=new T.Mesh(new T.PlaneGeometry(1.2,.9),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));ui.add(panel);
 const pane=new T.Mesh(new T.PlaneGeometry(1.17,.7),new T.MeshPhysicalMaterial({transmission:1,roughness:.55,thickness:.1,color:0xdde6ff}));pane.position.set(0,.085,-.01);ui.add(pane);
 let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false;
+let batteryLabel='Батарея: —',weatherLabel='Погода: запросите геолокацию';
+async function startHud(){try{const b=await navigator.getBattery();const upd=()=>{batteryLabel='Батарея: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':'');draw()};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}catch{batteryLabel='Батарея: недоступна'}
+ navigator.geolocation?.getCurrentPosition(async p=>{try{const u='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code';const j=await(await fetch(u)).json();weatherLabel='Погода: '+Math.round(j.current.temperature_2m)+'°C';draw()}catch{weatherLabel='Погода: нет данных'}},()=>{weatherLabel='Погода: геолокация запрещена'},{maximumAge:900000,timeout:7000});}
 const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
 const rr=(x,y,w,h,r,fill)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#fffc');g.addColorStop(.4,'#fff1');g.addColorStop(1,'#fff8');c.strokeStyle=g;c.lineWidth=2;c.stroke()};
 const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
@@ -91,6 +94,7 @@ function draw(){
  rr(20,645,984,100,50,'#14203ccc');
  [['Дом',()=>open('home')],['Файлы',()=>open('files')],['Скрин',snap],['Заметка',note],['Wi-Fi',()=>open('wifi')],['⚙',()=>open('set')],['AR',()=>ar=!ar],['Центр',center],['Сайты',()=>open('web')]]
   .forEach(([l,f],i)=>btn(34+i*96,660,90,70,l,f,22));
+ text(new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'  ·  '+batteryLabel+'  ·  '+weatherLabel,512,18,20,'center');
  if(Date.now()<msgT)text(msg,512,630,26,'center');tex.needsUpdate=true;
 }
 async function open(a){app=a;page=0;draw();
@@ -251,7 +255,7 @@ $('first').hidden=S.done;$('ir').value=S.ipd;$('iv').textContent=S.ipd;$('vs').v
 $('st').textContent=server?'Сервер найден: офлайн, файлы и Wi-Fi доступны':'Режим сайта: без Wi-Fi и кнопок громкости';
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js');navigator.serviceWorker.ready.then(()=>$('st')&&($('st').textContent+=' · офлайн-копия готова'))}
 $('ir').oninput=e=>{S.ipd=+e.target.value;$('iv').textContent=S.ipd};
-$('go').onclick=()=>{S.vol=$('vs').value;S.done=true;keep();ac=new AudioContext();vr=true;$('setup').remove();draw();awake();window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
+$('go').onclick=()=>{S.vol=$('vs').value;S.done=true;keep();ac=new AudioContext();vr=true;$('setup').remove();draw();awake();startHud();window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
  toast('Вставьте телефон в шлем: через 5 секунд центрирую');setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен https и Chrome')},5000);
  document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
  initHands().catch(e=>toast('Руки: '+e.message))};
