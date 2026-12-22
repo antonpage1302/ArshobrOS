@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Arshobr OS</title>
 <style>body{margin:0;overflow:hidden;background:#111;color:#fff;font:16px system-ui;touch-action:none}
-#setup{position:fixed;inset:0;display:grid;place-content:center;gap:10px;padding:16px;background:#1a2a4488;backdrop-filter:blur(18px)}
+#setup{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:radial-gradient(ellipse at 50% 15%,#8ec5ff55,transparent 55%),linear-gradient(145deg,#071526ed,#182c48e8);backdrop-filter:blur(34px) saturate(1.5);z-index:10}#setup h2{font-size:clamp(30px,5vw,54px);letter-spacing:-.04em;margin:0;text-shadow:0 4px 28px #9bd8ff66}#setup small{color:#c7dcf5}#setup p{padding:12px 16px;border:1px solid #ffffff38;border-radius:18px;background:linear-gradient(135deg,#ffffff2c,#ffffff08);box-shadow:inset 0 1px #ffffff55,0 10px 30px #0003}#setup button{background:linear-gradient(135deg,#ffffff4a,#9acaff22);border-color:#ffffff70;box-shadow:inset 0 1px 1px #fff9,0 8px 28px #0004}
 button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid #fff6;background:#ffffff26;color:#fff}option{color:#000}</style></head><body>
 <div id="setup"><h2>Arshobr OS</h2><small>Update 4.0, Version 27</small>
 <div id="first"><p>IPD <b id="iv"></b> мм <input id="ir" type="range" min="50" max="80"></p>
@@ -66,15 +66,16 @@ const panel=new T.Mesh(new T.PlaneGeometry(1.2,.9),new T.MeshBasicMaterial({map:
 const pane=new T.Mesh(new T.PlaneGeometry(1.17,.7),new T.MeshPhysicalMaterial({transmission:1,roughness:.55,thickness:.1,color:0xdde6ff}));pane.position.set(0,.085,-.01);ui.add(pane);
 let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false;
 let batteryLabel='Батарея: —',weatherLabel='Погода: запросите геолокацию';
+let segmenter=null,segBusy=false,segCanvas=null,segCtx=null,segTexture=null,cutouts=[];
 async function startHud(){try{const b=await navigator.getBattery();const upd=()=>{batteryLabel='Батарея: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':'');draw()};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}catch{batteryLabel='Батарея: недоступна'}
  navigator.geolocation?.getCurrentPosition(async p=>{try{const u='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code';const j=await(await fetch(u)).json();weatherLabel='Погода: '+Math.round(j.current.temperature_2m)+'°C';draw()}catch{weatherLabel='Погода: нет данных'}},()=>{weatherLabel='Погода: геолокация запрещена'},{maximumAge:900000,timeout:7000});}
 const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
-const rr=(x,y,w,h,r,fill)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#fffc');g.addColorStop(.4,'#fff1');g.addColorStop(1,'#fff8');c.strokeStyle=g;c.lineWidth=2;c.stroke()};
+const rr=(x,y,w,h,r,fill)=>{c.save();c.shadowColor='#9ed6ff55';c.shadowBlur=22;c.beginPath();c.roundRect(x,y,w,h,r);const bg=c.createLinearGradient(x,y,x+w,y+h);bg.addColorStop(0,'#ffffff48');bg.addColorStop(.35,fill);bg.addColorStop(1,'#b9dfff18');c.fillStyle=bg;c.fill();c.shadowBlur=0;c.strokeStyle='#ffffff70';c.lineWidth=1.5;c.stroke();c.beginPath();c.roundRect(x+3,y+3,w-6,Math.max(8,h*.22),r);c.fillStyle='#ffffff0b';c.fill();c.restore()};
 const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
 const btn=(x,y,w,h,label,fn,s=30)=>{rr(x,y,w,h,22,'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
 function draw(){
  B=[];c.clearRect(0,0,1024,768);pane.visible=S.glass&&app!='home';
- if(app!='home'){rr(20,20,984,596,44,S.glass?'#1c2c5055':'#1c2c50e6');btn(910,34,76,64,'✕',()=>open('home'));
+ if(app!='home'){rr(20,20,984,596,44,S.glass?'#9bcaff24':'#1c2c50e6');btn(910,34,76,64,'✕',()=>open('home'));
   text({files:'Файлы',view:view?.n,kb:kb.title,wifi:'Wi-Fi',set:'Настройки'}[app]||'',52,68,34)}
  if(app=='web'){btn(40,40,90,64,'←',()=>send({hv:'back'}));btn(142,40,500,64,web.url?web.url.replace(/^https?:\/\//,'').slice(0,32):'Адрес или поиск',()=>ask('Адрес или поиск',go),26);btn(654,40,110,64,'⌨',typeIn);btn(776,40,110,64,'↵',()=>send({hv:'key',key:'Enter'}));
   if(!web.url)[['Google','google.com'],['YouTube','m.youtube.com'],['Википедия','ru.wikipedia.org'],['DuckDuckGo','duckduckgo.com']].forEach(([l,u],i)=>btn(52+i%2*465,180+(i>>1)*150,455,130,l,()=>go(u),40))}
@@ -123,10 +124,10 @@ function down(id,reach){
  const h=ray.intersectObject(panel)[0];
  if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*768,b=B.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);if(b){click(h.point.x);b.fn();draw();return}if(app=='web'&&web.url&&x>40&&x<984&&y>130&&y<610){held[id]={x:x-40,y:y-130,start:y,last:y,moved:false};return}if(app!='home'&&y<616)return}
  let best,bd=.14;for(const o of objs){const d=ray.ray.distanceToPoint(o.g.position);if(d<bd){bd=d;best=o}}
- if(best){click(best.g.position.x);best.on=false;grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V()}}
+ if(best){click(best.g.position.x);best.on=false;const h=hands[Number(id)];const angle=h?Math.atan2(h.j[5].position.y-h.j[0].position.y,h.j[5].position.x-h.j[0].position.x):0;grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V(),angle,rot:best.g.quaternion.clone()}}
 }
 function drag(id,reach){const s=held[id];if(s){const h=ray.intersectObject(panel)[0];if(!h)return;const y=(1-h.uv.y)*768;if(Math.abs(y-s.start)>20)s.moved=true;if(s.moved)send({hv:'scroll',x:s.x,y:s.y,dy:(s.last-y)*1.5});s.last=y;return}const g=grabs[id];if(!g)return;const p=ray.ray.at(clamp(g.d*(reach/g.r)**2,.3,4),V()),t=performance.now();
- g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p)}
+ g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);const h=hands[Number(id)];if(h){const a=Math.atan2(h.j[5].position.y-h.j[0].position.y,h.j[5].position.x-h.j[0].position.x);g.o.g.quaternion.copy(g.rot).multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),a-g.angle))}}
 function up(id){const s=held[id];if(s){delete held[id];if(!s.moved){click(s.x/FW*2-1);send({hv:'tap',x:s.x,y:s.y})}return}const g=grabs[id];if(!g)return;g.o.v.copy(g.vel).clampLength(0,6);g.o.on=true;delete grabs[id]}
 function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position;
  if(S.grav)o.v.y-=9.8*dt;else{o.v.multiplyScalar(Math.pow(.2,dt));p.y+=Math.sin(t/500+i)*.04*dt}
@@ -141,10 +142,12 @@ let lm,lastV=-1;const hands=[],LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],
 const skin=[0,1,2,3,4,5].map(()=>new T.MeshBasicMaterial({transparent:true,opacity:.5})),ink=new T.MeshBasicMaterial({color:0x111111,side:1,transparent:true});
 const sg=new T.SphereGeometry(1,12,8),cg=new T.CylinderGeometry(1,1,1,10,1,true);
 function part(geo,f,p){const m=new T.Mesh(geo,skin[f]),o=new T.Mesh(geo,ink);m.renderOrder=1;o.renderOrder=2;geo==sg?o.scale.setScalar(1.22):o.scale.set(1.22,1,1.22);m.add(o);p.add(m);return m}
-function glove(){const g=new T.Group(),f=i=>i?Math.ceil(i/4):0;scene.add(g);
- return{g,j:[...Array(21)].map((_,i)=>part(sg,f(i),g)),b:LINKS.map(([,b])=>part(cg,f(b),g)),hist:[],pinch:false,d:V(),cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0}))}}
+function glove(){const g=new T.Group(),f=i=>i?Math.ceil(i/4):0;scene.add(g);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:segTexture,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.98}));cut.renderOrder=0;scene.add(cut);cut.visible=false;
+ return{g,j:[...Array(21)].map((_,i)=>part(sg,f(i),g)),b:LINKS.map(([,b])=>part(cg,f(b),g)),hist:[],pinch:false,d:V(),cut,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0}))}}
 async function initHands(){
  v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
+ // Сегментация силуэта человека: из неё вырезаем локальные области вокруг кистей.
+ try{const base=CDN+'@mediapipe/tasks-vision@0.10.14';const {ImageSegmenter,FilesetResolver}=await import(base+'/vision_bundle.mjs');const fs=await FilesetResolver.forVisionTasks(base+'/wasm');segmenter=await ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite',delegate:'GPU'},runningMode:'VIDEO',outputCategoryMask:true,outputConfidenceMasks:false});segCanvas=document.createElement('canvas');segCanvas.width=256;segCanvas.height=256;segCtx=segCanvas.getContext('2d');segTexture=new T.CanvasTexture(segCanvas);segTexture.colorSpace=T.SRGBColorSpace;}catch(e){console.warn('Hand cutout segmentation unavailable',e)}
  const base=CDN+'@mediapipe/tasks-vision@0.10.14',have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
  const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
  const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
@@ -153,6 +156,7 @@ async function initHands(){
 }
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;
+ let personMask=null;if(segmenter&&!segBusy){segBusy=true;try{const sr=segmenter.segmentForVideo(v,performance.now());personMask=sr.categoryMask?.getAsUint8Array?.()||null;if(personMask){segCtx.clearRect(0,0,256,256);const im=segCtx.createImageData(256,256);for(let k=0;k<personMask.length;k++){const a=personMask[k]>0?255:0;im.data[k*4]=255;im.data[k*4+1]=255;im.data[k*4+2]=255;im.data[k*4+3]=a}segCtx.putImageData(im,0,0);segTexture.needsUpdate=true}sr.close?.()}catch(e){console.warn(e)}finally{segBusy=false}}
  for(let h=0;h<2;h++){const s=r.landmarks[h],H=hands[h]||=glove();
   if(!s){H.g.visible=false;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
   const w=r.worldLandmarks[h],px=Math.hypot((s[9].x-s[0].x)*vw,(s[9].y-s[0].y)*vh),Z=clamp(f*Math.hypot(w[9].x-w[0].x,w[9].y-w[0].y)/px,.25,.8);
@@ -160,7 +164,8 @@ function track(){
   /* 6DoF: текущий кадр против 15 прошлых */
   const speed=H.hist.length?now[9].distanceTo(H.hist.at(-1)[9]):0;H.hist.push(now);if(H.hist.length>16)H.hist.shift();
   const tau=clamp((.02/(speed+.002))*(S.dof/16),.4,12),pts=now.map((_,i)=>{const a=V();let s=0;H.hist.forEach((q,n)=>{const k=Math.exp(-(H.hist.length-1-n)/tau);a.addScaledVector(q[i],k);s+=k});return cam.localToWorld(a.divideScalar(s))});
-  const size=pts[0].distanceTo(pts[9]);H.g.visible=true;
+  const size=pts[0].distanceTo(pts[9]);H.g.visible=S.gloves;H.cut.visible=!S.gloves&&!!segTexture&&!!personMask;
+  if(H.cut.visible){const xs=s.map(p=>p.x),ys=s.map(p=>p.y),minX=clamp(Math.min(...xs)-.12,0,1),maxX=clamp(Math.max(...xs)+.12,0,1),minY=clamp(Math.min(...ys)-.14,0,1),maxY=clamp(Math.max(...ys)+.14,0,1);const sx=Math.floor(minX*vw),sy=Math.floor(minY*vh),sw=Math.max(1,Math.ceil((maxX-minX)*vw)),sh=Math.max(1,Math.ceil((maxY-minY)*vh));const tmp=document.createElement('canvas');tmp.width=256;tmp.height=256;const tc=tmp.getContext('2d');tc.drawImage(v,sx,sy,sw,sh,0,0,256,256);const mask=document.createElement('canvas');mask.width=256;mask.height=256;const mc=mask.getContext('2d');mc.drawImage(segCanvas,0,0);const pixels=mc.getImageData(0,0,256,256);for(let q=0;q<pixels.data.length;q+=4){const alpha=pixels.data[q+3];pixels.data[q+3]=alpha>0?255:0}mc.putImageData(pixels,0,0);tc.globalCompositeOperation='destination-in';tc.drawImage(mask,0,0);const ct=new T.CanvasTexture(tmp);ct.colorSpace=T.SRGBColorSpace;H.cut.material.map?.dispose?.();H.cut.material.map=ct;H.cut.material.needsUpdate=true;const center=pts[0].clone().add(pts[9]).multiplyScalar(.5);H.cut.position.copy(center);H.cut.quaternion.copy(cam.quaternion);H.cut.scale.set(size*3.4,size*3.4*sh/sw,1);}
   pts.forEach((p,i)=>{H.j[i].position.copy(p);H.j[i].scale.setScalar(size*(i%4==0&&i?.09:.12))});
   LINKS.forEach(([a,b],i)=>{const m=H.b[i],d=pts[b].clone().sub(pts[a]),n=d.length();m.position.copy(pts[a]).addScaledVector(d,.5);m.scale.set(size*.11,n,size*.11);m.quaternion.setFromUnitVectors(Y,d.normalize())});
   const tip=pts[4].clone().add(pts[8]).multiplyScalar(.5),reach=tip.distanceTo(cam.position),ratio=pts[4].distanceTo(pts[8])/size,was=H.pinch;
