@@ -118,7 +118,7 @@ function launchSystem(){
 }
 
 function draw(){
- B=[];c.clearRect(0,0,1024,768);pane.visible=S.glass&&app!='home';
+ B=[];c.clearRect(0,0,1024,768);pane.visible=S.glass&&(app!='home'||setupMode);if(setupMode){drawSetup();tex.needsUpdate=true;return}
  if(app!='home'){rr(20,20,984,596,44,S.glass?'#9bcaff24':'#1c2c50e6');btn(910,34,76,64,'✕',()=>open('home'));
   text({files:'Файлы',view:view?.n,kb:kb.title,wifi:'Wi-Fi',set:'Настройки'}[app]||'',52,68,34)}
  if(app=='web'){btn(40,40,90,64,'←',()=>send({hv:'back'}));btn(142,40,500,64,web.url?web.url.replace(/^https?:\/\//,'').slice(0,32):'Адрес или поиск',()=>ask('Адрес или поиск',go),26);btn(654,40,110,64,'⌨',typeIn);btn(776,40,110,64,'↵',()=>send({hv:'key',key:'Enter'}));
