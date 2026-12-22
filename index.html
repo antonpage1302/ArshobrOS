@@ -64,7 +64,7 @@ const cv=document.createElement('canvas');cv.width=1024;cv.height=768;const c=cv
 const ui=new T.Group();ui.position.set(0,1.45,-1.3);scene.add(ui);
 const panel=new T.Mesh(new T.PlaneGeometry(1.2,.9),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));ui.add(panel);
 const paneMat=new T.MeshPhysicalMaterial({color:0xeaf6ff,transmission:1,roughness:.055,thickness:.42,ior:1.38,clearcoat:1,clearcoatRoughness:.025,attenuationColor:0xa8d9ff,attenuationDistance:1.4,metalness:0,transparent:false});const pane=new T.Mesh(new T.PlaneGeometry(1.17,.7),paneMat);pane.position.set(0,.085,-.01);ui.add(pane);
-let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false;
+let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false,hoverPoint=null;
 let batteryLabel='Батарея: —',weatherLabel='Погода: запросите геолокацию';
 let cutouts=[];
 async function startHud(){try{const b=await navigator.getBattery();const upd=()=>{batteryLabel='Батарея: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':'');draw()};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}catch{batteryLabel='Батарея: недоступна'}
@@ -72,7 +72,7 @@ async function startHud(){try{const b=await navigator.getBattery();const upd=()=
 const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
 const rr=(x,y,w,h,r,fill)=>{c.save();c.shadowColor='#9ed6ff88';c.shadowBlur=26;c.beginPath();c.roundRect(x,y,w,h,r);const bg=c.createLinearGradient(x,y,x+w,y+h);bg.addColorStop(0,'#ffffff55');bg.addColorStop(.22,fill);bg.addColorStop(.7,'#b9dfff20');bg.addColorStop(1,'#ffffff12');c.fillStyle=bg;c.fill();c.shadowBlur=0;c.strokeStyle='#ffffffaa';c.lineWidth=2;c.stroke();c.beginPath();c.roundRect(x+4,y+3,w-8,Math.max(8,h*.28),r);c.fillStyle='#ffffff16';c.fill();c.restore()};
 const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
-const btn=(x,y,w,h,label,fn,s=30)=>{rr(x,y,w,h,22,'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
+const btn=(x,y,w,h,label,fn,s=30)=>{const hot=!!hoverPoint&&hoverPoint.x>=x&&hoverPoint.x<=x+w&&hoverPoint.y>=y&&hoverPoint.y<=y+h;rr(hot?x-3:x,hot?y-3:y,hot?w+6:w,hot?h+6:h,22,hot?'#a8ddff66':'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
 function draw(){
  B=[];c.clearRect(0,0,1024,768);pane.visible=S.glass&&app!='home';
  if(app!='home'){rr(20,20,984,596,44,S.glass?'#9bcaff24':'#1c2c50e6');btn(910,34,76,64,'✕',()=>open('home'));
@@ -134,8 +134,8 @@ function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position
  if(S.grav)o.v.y-=9.8*dt;else{o.v.multiplyScalar(Math.pow(.2,dt));p.y+=Math.sin(t/500+i)*.04*dt}
  p.addScaledVector(o.v,dt);o.g.rotation.y+=dt;o.g.rotation.x+=o.v.z*dt;
  for(const[k,a,b]of[['x',-3.8,3.8],['y',.07,2.75],['z',-3.8,3.8]])if(p[k]<a||p[k]>b){p[k]=clamp(p[k],a,b);o.v[k]*=-.6}})}
-const E=R.domElement,mouse=e=>{let x=e.clientX,w=innerWidth,l=0;if(vr){[l,w]=eyes();const r=e.clientX>innerWidth/2;x-=l[r?1:0]}ray.setFromCamera({x:x/w*2-1,y:1-e.clientY/innerHeight*2},cam)};
-const coarse=matchMedia('(pointer:coarse)').matches,gazeRay=()=>ray.set(cam.position,V(0,0,-1).applyQuaternion(cam.quaternion));let gazing=false;
+const E=R.domElement,mouse=e=>{let x=e.clientX,w=innerWidth,l=0;if(vr){[l,w]=eyes();const r=e.clientX>innerWidth/2;x-=l[r?1:0]}ray.setFromCamera({x:x/w*2-1,y:1-e.clientY/innerHeight*2},cam);const h=ray.intersectObject(panel)[0];if(h){const p={x:h.uv.x*1024,y:(1-h.uv.y)*768};if(!hoverPoint||Math.abs(p.x-hoverPoint.x)+Math.abs(p.y-hoverPoint.y)>5){hoverPoint=p;if(performance.now()-lastHoverDraw>25){lastHoverDraw=performance.now();draw()}}}else if(hoverPoint){hoverPoint=null;if(performance.now()-lastHoverDraw>25){lastHoverDraw=performance.now();draw()}}};
+const coarse=matchMedia('(pointer:coarse)').matches,gazeRay=()=>ray.set(cam.position,V(0,0,-1).applyQuaternion(cam.quaternion));let gazing=false,lastHoverDraw=0;
 E.onpointerdown=e=>{gazing=vr&&coarse;gazing?gazeRay():mouse(e);down('m',1)};E.onpointermove=e=>{if(!gazing){mouse(e);drag('m',1)}};E.onpointerup=E.onpointercancel=()=>{gazing=false;up('m')};E.onwheel=e=>send({hv:'scroll',x:472,y:240,dy:e.deltaY});
 
 /* руки и радужные перчатки */
