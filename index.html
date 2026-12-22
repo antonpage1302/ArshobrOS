@@ -1,20 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Arshobr OS</title>
-<style>body{margin:0;overflow:hidden;background:#111;color:#fff;font:16px system-ui;touch-action:none}
-#setup{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:radial-gradient(ellipse at 50% 15%,#8ec5ff55,transparent 55%),linear-gradient(145deg,#071526ed,#182c48e8);backdrop-filter:blur(34px) saturate(1.5);z-index:10}#setup h2{font-size:clamp(30px,5vw,54px);letter-spacing:-.04em;margin:0;text-shadow:0 4px 28px #9bd8ff66}#setup small{color:#c7dcf5}#setup p{padding:12px 16px;border:1px solid #ffffff38;border-radius:18px;background:linear-gradient(135deg,#ffffff2c,#ffffff08);box-shadow:inset 0 1px #ffffff55,0 10px 30px #0003}#setup button{background:linear-gradient(135deg,#ffffff4a,#9acaff22);border-color:#ffffff70;box-shadow:inset 0 1px 1px #fff9,0 8px 28px #0004}
-button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid #fff6;background:#ffffff26;color:#fff}option{color:#000}<style>
-.quest-setup{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#344b86,#17264b 38%,#080d1d 82%);color:#f7f8ff;font-family:Inter,system-ui,sans-serif}.quest-shell{width:min(760px,100%);min-height:min(660px,calc(100dvh - 44px));max-height:calc(100dvh - 44px);display:flex;flex-direction:column;border:1px solid #ffffff22;border-radius:30px;background:linear-gradient(145deg,#1d2c50ef,#111a33f2 62%,#10182bef);box-shadow:0 30px 100px #0009,inset 0 1px #ffffff22;backdrop-filter:blur(28px);overflow:auto}.quest-top{height:72px;flex:none;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid #ffffff16}.quest-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6b9cff,#8669ed);font-size:22px;box-shadow:0 4px 20px #668cff55}.quest-top b{display:block;font-size:13px;letter-spacing:.13em}.quest-top small{display:block;font-size:10px;letter-spacing:.16em;color:#9eafd6;margin-top:3px}.quest-top #stepcount{margin-left:auto;color:#a9b8dc;font-size:12px;letter-spacing:.12em}.quest-progress{height:3px;background:#ffffff13}.quest-progress i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#68b7ff,#a78bfa);box-shadow:0 0 16px #7eb8ff;transition:width .3s}.quest-main{flex:1;display:flex;align-items:center;justify-content:center;padding:38px clamp(24px,7vw,70px);min-height:360px}.quest-step{width:100%;max-width:560px;animation:questIn .28s ease}.quest-step[hidden]{display:none}@keyframes questIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}.quest-art{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;font-size:38px;color:#dceaff;background:radial-gradient(circle at 30% 20%,#9acaff88,#766ce955 65%,#ffffff08);border:1px solid #ffffff2c;box-shadow:inset 0 1px #ffffff55,0 14px 38px #0003;margin-bottom:24px}.quest-kicker{font-size:10px;font-weight:750;letter-spacing:.2em;color:#8ecbff;margin-bottom:10px}.quest-step h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.045em;margin:0 0 16px}.quest-lead{font-size:16px;line-height:1.65;color:#c2cce4;max-width:530px;margin:0 0 24px}.quest-info{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(115deg,#ffffff18,#ffffff08);box-shadow:inset 0 1px #ffffff18}.quest-info>span{font-size:24px;color:#91caff}.quest-info b,.quest-info small{display:block}.quest-info b{font-size:14px}.quest-info small{font-size:12px;line-height:1.5;color:#aebbd7;margin-top:4px}.quest-control{margin-top:22px;padding:18px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff0b}.quest-control label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#dfe8ff}.quest-control label b{color:#9ed2ff}.quest-control input{width:100%;margin:20px 0 8px;accent-color:#80baff}.quest-control select{width:100%;margin-top:12px;background:#27385f}.quest-control small,.quest-status{display:block;font-size:12px;line-height:1.5;color:#9eafd0}.quest-secondary,.quest-primary{border-radius:15px;padding:12px 20px;font-weight:650;cursor:pointer;transition:transform .18s,filter .18s}.quest-secondary{margin-top:18px;background:#ffffff0d;border:1px solid #ffffff2b;color:#dce7ff}.quest-primary{background:linear-gradient(110deg,#8acbff,#a5a0ff);border:0;color:#101a35;box-shadow:0 8px 28px #689dff44}.quest-primary:hover,.quest-secondary:hover{transform:translateY(-2px);filter:brightness(1.12)}.quest-status{margin-top:12px}.quest-footer{display:flex;align-items:center;gap:16px;padding:18px 28px 14px;border-top:1px solid #ffffff16}.quest-footer #backStep{margin:0}.quest-footer .quest-dots{display:flex;gap:7px;margin:auto}.quest-dots i{width:6px;height:6px;border-radius:8px;background:#ffffff35;transition:all .2s}.quest-dots i.active{width:20px;background:#8fcaff;box-shadow:0 0 12px #8fcaff88}.quest-footer button[hidden]{display:none}.quest-footnote{padding:0 28px 18px;text-align:center;font-size:11px;color:#8191b5}#setup button:disabled{opacity:.35;cursor:default}@media(max-width:560px){.quest-setup{padding:8px}.quest-shell{min-height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:22px}.quest-top{padding:0 18px}.quest-main{padding:24px 22px;min-height:300px}.quest-footer{padding:14px 16px;gap:9px}.quest-footer button{padding:11px 13px}.quest-footnote{padding:0 16px 12px}}
-#setup{display:none!important}#setup.quest-stereo{display:block!important;padding:0;overflow:hidden}.quest-stereo .quest-shell{position:absolute;top:2vh;left:1vw;width:48vw;height:96vh;min-height:0;max-height:96vh;border-radius:22px;box-sizing:border-box}.quest-stereo .quest-shell.quest-right{left:51vw}.quest-stereo .quest-top{height:52px;padding:0 14px}.quest-stereo .quest-main{padding:16px 18px;min-height:0}.quest-stereo .quest-main h1{font-size:clamp(18px,2.4vw,30px)}.quest-stereo .quest-main p,.quest-stereo .quest-main small{font-size:clamp(10px,1.2vw,14px)}.quest-stereo .quest-art{width:48px;height:48px;font-size:26px;border-radius:16px}.quest-stereo .quest-footer{padding:10px;gap:6px}.quest-stereo .quest-footer button{padding:8px 10px;font-size:12px}.touch-start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 15%,#344b86,#111a35 58%,#050914);color:white;font-family:Inter,system-ui,sans-serif;text-align:center}.touch-start-card{width:min(520px,92vw);padding:34px 24px;border:1px solid #ffffff38;border-radius:28px;background:linear-gradient(145deg,#263a67ee,#101a33f5);box-shadow:0 24px 80px #0009}.touch-start .quest-art{font-size:54px}.touch-start h1{font-size:clamp(28px,6vw,44px);margin:14px 0}.touch-start p{color:#c6d5f3;line-height:1.5}.touch-start button{width:100%;min-height:68px;margin-top:18px;border-radius:20px;font-size:22px;font-weight:700;background:linear-gradient(120deg,#6baaff,#8268e8);border:1px solid #ffffff80;color:white;touch-action:manipulation}@media(max-width:560px){.quest-stereo .quest-shell{top:1vh;height:98vh;width:49vw;left:.5vw;border-radius:14px}.quest-stereo .quest-shell.quest-right{left:50.5vw}.quest-stereo .quest-top{padding:0 6px}.quest-stereo .quest-main{padding:8px}.quest-stereo .quest-footer{padding:5px;gap:3px}.quest-stereo .quest-footer button{padding:7px 5px;font-size:10px}}</style></head><body>
-<div id="setup" class="quest-setup quest-stereo"><div class="quest-shell">
-<header class="quest-top"><div class="quest-mark">◉</div><div><b>ARSHOBR OS</b><small>VR SETUP · VERSION 27</small></div><span id="stepcount">01 / 04</span></header><div class="quest-progress"><i id="progressbar"></i></div>
-<main class="quest-main">
-<section class="quest-step" data-step="0"><div class="quest-art">◉</div><div class="quest-kicker">WELCOME TO YOUR SPACE</div><h1>Добро пожаловать<br>в ArshobrOS</h1><p class="quest-lead">Настроим VR-пространство. Это займёт всего несколько шагов.</p><div class="quest-info"><span>✦</span><div><b>Персональная настройка</b><small>Посадка шлема, изображение, камера и контроллеры.</small></div></div></section>
-<section class="quest-step" data-step="1" hidden><div class="quest-art">▣</div><div class="quest-kicker">HEADSET FIT</div><h1>Настрой шлем</h1><p class="quest-lead">Положи телефон горизонтально в Cardboard-совместимый шлем. Подстрой расстояние между изображениями под комфортное зрение.</p><div class="quest-control"><label for="ir">Межзрачковое расстояние <b><span id="iv"></span> мм</b></label><input id="ir" type="range" min="50" max="80"><small>Если изображение двоится или глаза напрягаются, остановись и отрегулируй посадку шлема.</small></div></section>
-<section class="quest-step" data-step="2" hidden><div class="quest-art">✋</div><div class="quest-kicker">HAND TRACKING</div><h1>Разреши доступ к камере</h1><p class="quest-lead">Камера нужна для распознавания рук и отображения их контуров в пространстве.</p><div class="quest-info"><span>⌁</span><div><b>Обработка в браузере</b><small>Видеопоток используется для отслеживания рук.</small></div></div><button id="camcheck" class="quest-secondary">Проверить доступ к камере</button><small id="camstatus" class="quest-status">Проверка ещё не выполнялась.</small></section>
-<section class="quest-step" data-step="3" hidden><div class="quest-art">⌁</div><div class="quest-kicker">CONTROLLERS & AUDIO</div><h1>Подключи контроллер</h1><p class="quest-lead">Подключи геймпад по Bluetooth или USB. ArshobrOS обнаружит его после нажатия любой кнопки.</p><div id="padstatus" class="quest-info"><span>◌</span><div><b>Поиск контроллера…</b><small>Левый стик — указатель · A — выбрать · B — назад · Start — центр.</small></div></div><div class="quest-control"><label for="vs">Кнопки громкости телефона</label><select id="vs"><option value="ipd">Меняют IPD</option><option value="sound">Меняют громкость</option></select></div></section>
-</main><footer class="quest-footer"><button id="backStep" class="quest-secondary" disabled>Назад</button><div class="quest-dots"><i class="active"></i><i></i><i></i><i></i></div><button id="nextStep" class="quest-primary">Продолжить <span>›</span></button><button id="go" class="quest-primary" hidden>Запустить VR <span>›</span></button></footer><div id="st" class="quest-footnote">Для камеры требуется HTTPS. Геолокация необязательна.</div></div></div>
-<script>
-(()=>{const setup=document.getElementById('setup'),left=setup?.querySelector('.quest-shell');if(!setup||!left)return;const right=left.cloneNode(true);right.classList.add('quest-right');setup.appendChild(right);right.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id){const original=document.querySelector('#setup .quest-shell:not(.quest-right) #'+CSS.escape(b.id));if(original)original.click()}});right.addEventListener('input',e=>{const x=e.target;if(x.id){const original=document.querySelector('#setup .quest-shell:not(.quest-right) #'+CSS.escape(x.id));if(original){original.value=x.value;original.dispatchEvent(new Event('input',{bubbles:true}))}}});right.addEventListener('change',e=>{const x=e.target;if(x.id){const original=document.querySelector('#setup .quest-shell:not(.quest-right) #'+CSS.escape(x.id));if(original){original.value=x.value;original.dispatchEvent(new Event('change',{bubbles:true}))}}})})();
-</script>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050914;color:#fff;font:16px system-ui;touch-action:none}canvas{display:block}</style></head><body>
 <video id="v" playsinline muted hidden></video>
 <script type="module">
 const local=(a,b)=>import(a).catch(()=>import(b)), CDN='https://cdn.jsdelivr.net/npm/';
@@ -73,7 +58,7 @@ const cv=document.createElement('canvas');cv.width=1024;cv.height=768;const c=cv
 const ui=new T.Group();ui.position.set(0,1.45,-1.3);scene.add(ui);
 const panel=new T.Mesh(new T.PlaneGeometry(1.2,.9),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));ui.add(panel);
 const paneMat=new T.MeshPhysicalMaterial({color:0xeaf6ff,transmission:1,roughness:.055,thickness:.42,ior:1.38,clearcoat:1,clearcoatRoughness:.025,attenuationColor:0xa8d9ff,attenuationDistance:1.4,metalness:0,transparent:false});const pane=new T.Mesh(new T.PlaneGeometry(1.17,.7),paneMat);pane.position.set(0,.085,-.01);ui.add(pane);
-let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=false,hoverPoint=null;
+let app='home',B=[],files=[],page=0,view=null,nets=[],msg='',msgT=0,kb={text:'',title:'',ok:null},en=false,shift=false,ar=false,vr=true,hoverPoint=null,setupMode=true,setupStep=0,setupCamera='Камера ещё не проверена',setupPad='Геймпад не подключён';
 let batteryLabel='Батарея: —',weatherLabel='Погода: запросите геолокацию';
 let cutouts=[];
 async function startHud(){try{const b=await navigator.getBattery();const upd=()=>{batteryLabel='Батарея: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':'');draw()};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}catch{batteryLabel='Батарея: недоступна'}
@@ -82,6 +67,56 @@ const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
 const rr=(x,y,w,h,r,fill)=>{c.save();c.shadowColor='#9ed6ff88';c.shadowBlur=26;c.beginPath();c.roundRect(x,y,w,h,r);const bg=c.createLinearGradient(x,y,x+w,y+h);bg.addColorStop(0,'#ffffff55');bg.addColorStop(.22,fill);bg.addColorStop(.7,'#b9dfff20');bg.addColorStop(1,'#ffffff12');c.fillStyle=bg;c.fill();c.shadowBlur=0;c.strokeStyle='#ffffffaa';c.lineWidth=2;c.stroke();c.beginPath();c.roundRect(x+4,y+3,w-8,Math.max(8,h*.28),r);c.fillStyle='#ffffff16';c.fill();c.restore()};
 const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
 const btn=(x,y,w,h,label,fn,s=30)=>{const hot=!!hoverPoint&&hoverPoint.x>=x&&hoverPoint.x<=x+w&&hoverPoint.y>=y&&hoverPoint.y<=y+h;rr(hot?x-3:x,hot?y-3:y,hot?w+6:w,hot?h+6:h,22,hot?'#a8ddff66':'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
+
+function setupText(str,x,y,maxWidth,lineHeight=38,font='26px system-ui',color='#d5e2ff'){
+ c.font=font;c.fillStyle=color;c.textAlign='left';c.textBaseline='top';
+ const words=String(str).split(' ');let line='',yy=y;
+ for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){c.fillText(line,x,yy);line=word;yy+=lineHeight}else line=test}
+ if(line)c.fillText(line,x,yy);return yy+lineHeight;
+}
+function setupCard(x,y,w,h){c.save();c.shadowColor='#5b8cff55';c.shadowBlur=28;c.fillStyle='#101b35e8';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();c.shadowBlur=0;c.strokeStyle='#ffffff35';c.lineWidth=2;c.stroke();c.restore()}
+function drawSetup(){
+ const g=c.createLinearGradient(0,0,1024,768);g.addColorStop(0,'#1a2d56');g.addColorStop(.55,'#101a35');g.addColorStop(1,'#050914');c.fillStyle=g;c.fillRect(0,0,1024,768);
+ c.fillStyle='#8fcaff';c.beginPath();c.arc(82,76,28,0,Math.PI*2);c.fill();text('◉',82,77,28,'center');
+ text('ARSHOBR OS',130,62,25);text('SPATIAL SYSTEM SETUP',130,94,14);
+ text('ШАГ '+(setupStep+1)+' / 4',958,78,18,'right');
+ rr(42,132,940,7,4,'#ffffff20');rr(42,132,940*(setupStep+1)/4,7,4,'#82bdff');
+ setupCard(42,168,940,475);
+ const titles=['Добро пожаловать в ArshobrOS','Настрой посадку шлема','Включи отслеживание рук','Контроллеры и звук'];
+ const labels=['WELCOME TO YOUR SPACE','HEADSET FIT','HAND TRACKING','CONTROLLERS & AUDIO'];
+ text(labels[setupStep],82,210,15);setupText(titles[setupStep],82,250,850,48,'bold 42px system-ui','#ffffff');
+ if(setupStep===0){
+  setupText('Это начальная настройка прямо внутри VR-пространства. После неё ты попадёшь в ту же самую систему, без перезагрузки интерфейса.',84,340,820,36,'25px system-ui');
+  rr(82,490,860,94,20,'#ffffff12');text('✦',116,536,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,536,22);
+ }else if(setupStep===1){
+  setupText('Положи телефон в Cardboard-совместимый шлем и подстрой расстояние между изображениями. Выбирай комфортное значение, не заставляй глаза напрягаться.',84,340,820,36,'23px system-ui');
+  rr(84,468,856,112,20,'#ffffff12');text('Межзрачковое расстояние (IPD)',112,498,20);text(S.ipd+' мм',820,498,28,'right');
+  btn(112,520,90,48,'−',()=>{S.ipd=clamp(S.ipd-1,50,80);keep();drawSetup()},28);
+  btn(220,520,90,48,'+',()=>{S.ipd=clamp(S.ipd+1,50,80);keep();drawSetup()},28);
+  text('Настраивается по комфорту и чёткости изображения.',350,544,18);
+ }else if(setupStep===2){
+  setupText('Разреши браузеру доступ к камере. Она нужна MediaPipe для распознавания положения рук и отображения перчаток в пространстве.',84,340,820,36,'23px system-ui');
+  rr(84,470,856,108,20,'#ffffff12');text('КАМЕРА',112,500,18);setupText(setupCamera,112,532,760,25,'18px system-ui','#a9c5eb');
+  btn(690,492,220,60,'Проверить камеру',async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});stream.getTracks().forEach(t=>t.stop());setupCamera='Доступ разрешён. Камера включится при запуске.'}catch(e){setupCamera='Нет доступа: '+e.message}draw()},18);
+ }else{
+  setupText('Подключи Bluetooth- или USB-геймпад. Можно продолжить и без него. Кнопки громкости телефона можно назначить на регулировку IPD или звука.',84,340,820,36,'23px system-ui');
+  rr(84,468,856,112,20,'#ffffff12');text('ГЕЙМПАД',112,498,18);setupText(setupPad,112,530,470,24,'17px system-ui','#a9c5eb');
+  btn(650,490,260,58,'Громкость: '+(S.vol==='ipd'?'IPD':'звук'),()=>{S.vol=S.vol==='ipd'?'sound':'ipd';keep();draw()},18);
+ }
+ btn(82,674,190,62,'Назад',()=>{setupStep=Math.max(0,setupStep-1);draw()},22);
+ btn(710,674,232,62,setupStep===3?'Запустить систему':'Продолжить  ›',()=>{if(setupStep<3){setupStep++;draw()}else launchSystem()},21);
+ for(let i=0;i<4;i++){c.fillStyle=i===setupStep?'#9acbff':'#ffffff44';c.beginPath();c.arc(492+i*18,705,i===setupStep?5:3,0,Math.PI*2);c.fill()}
+ text('ARSHOBR OS  ·  QUEST-STYLE SPATIAL INTERFACE',512,754,12,'center');
+}
+function launchSystem(){
+ setupMode=false;S.done=true;keep();if(!ac)ac=new AudioContext();vr=true;awake();startHud();
+ window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
+ toast('Система запущена. Поверни телефон горизонтально и установи его в шлем.');
+ setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен HTTPS и Chrome')},5000);
+ document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
+ initHands().catch(e=>toast('Руки: '+e.message));draw();
+}
+
 function draw(){
  B=[];c.clearRect(0,0,1024,768);pane.visible=S.glass&&app!='home';
  if(app!='home'){rr(20,20,984,596,44,S.glass?'#9bcaff24':'#1c2c50e6');btn(910,34,76,64,'✕',()=>open('home'));
@@ -288,21 +323,11 @@ R.setAnimationLoop(t=>{
 });
 /* громкость телефона приходит с сервера */
 setInterval(()=>{if(server&&vr)api('vol?mode='+S.vol).then(r=>r.json()).then(j=>{if(j.d)ipd(j.d)}).catch(()=>{})},600);
-/* Мастер настройки в духе VR onboarding: четыре коротких шага. */
-let setupStep=0;const showSetupStep=n=>{setupStep=clamp(n,0,3);document.querySelectorAll('.quest-step').forEach((el,i)=>el.hidden=i!==setupStep);document.querySelectorAll('#stepcount').forEach(el=>el.textContent=String(setupStep+1).padStart(2,'0')+' / 04');document.querySelectorAll('#progressbar').forEach(el=>el.style.width=((setupStep+1)*25)+'%');document.querySelectorAll('.quest-dots i').forEach((el,i)=>el.classList.toggle('active',i===setupStep));document.querySelectorAll('#backStep').forEach(el=>el.disabled=setupStep===0);document.querySelectorAll('#nextStep').forEach(el=>el.hidden=setupStep===3);document.querySelectorAll('#go').forEach(el=>el.hidden=setupStep!==3);};
-$('backStep').onclick=()=>showSetupStep(setupStep-1);$('nextStep').onclick=()=>showSetupStep(setupStep+1);$('camcheck').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});stream.getTracks().forEach(t=>t.stop());$('camstatus').textContent='Доступ к камере разрешён. При запуске камера включится снова.'}catch(e){$('camstatus').textContent='Нет доступа: '+e.message+' · Разрешите камеру в настройках сайта.'}};
-const padStatus=()=>{let pads=[];try{pads=[...navigator.getGamepads?.()||[]].filter(Boolean)}catch{}$('padstatus').innerHTML=pads.length?'<span>●</span><div><b>Контроллер обнаружен</b><small>'+pads.map(p=>p.id).join(', ')+'</small></div>':'<span>◌</span><div><b>Геймпад пока не подключён</b><small>Подключите его в Bluetooth или USB. Можно продолжить и без него.</small></div>';};
-addEventListener('gamepadconnected',e=>{padStatus();toast('Геймпад подключён: '+e.gamepad.id)});addEventListener('gamepaddisconnected',()=>{padStatus();toast('Геймпад отключён')});
-const padPoll=setInterval(()=>{if($('setup'))padStatus();else clearInterval(padPoll)},1000);showSetupStep(0);
-/* значения мастера */
-$('ir').value=S.ipd;$('iv').textContent=S.ipd;$('vs').value=S.vol;
-$('st').textContent=server?'Сервер найден: офлайн, файлы и Wi-Fi доступны':'Работаем в браузере. Для камеры требуется HTTPS.';
-if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});navigator.serviceWorker.ready.then(()=>$('st')&&($('st').textContent+=' · офлайн-копия готова'))}
-$('ir').oninput=e=>{S.ipd=+e.target.value;$('iv').textContent=S.ipd};
-$('go').onclick=()=>{S.vol=$('vs').value;S.done=true;keep();ac=new AudioContext();vr=true;$('setup').remove();draw();awake();startHud();window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
- toast('Вставьте телефон в шлем: через 5 секунд центрирую');setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен https и Chrome')},5000);
- document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
- initHands().catch(e=>toast('Руки: '+e.message))};
+/* Начальная настройка рисуется на той же 3D-панели, что и вся система. */
+addEventListener('gamepadconnected',e=>{setupPad='Контроллер найден: '+e.gamepad.id;toast('Геймпад подключён')});
+addEventListener('gamepaddisconnected',()=>{setupPad='Геймпад не подключён'});
+/* параметры и офлайн-оболочка */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(console.warn);
 draw();
-if(location.search=='?vr'){$('go').click();addEventListener('pointerdown',()=>document.documentElement.requestFullscreen?.(),{once:true})}
+if(location.search=='?vr'){addEventListener('pointerdown',()=>document.documentElement.requestFullscreen?.(),{once:true})}
 </script></body></html>
