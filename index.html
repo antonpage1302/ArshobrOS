@@ -88,40 +88,12 @@ function setupText(str,x,y,maxWidth,lineHeight=38,font='26px system-ui',color='#
 function setupCard(x,y,w,h){c.save();c.shadowColor='#5b8cff55';c.shadowBlur=28;c.fillStyle='#101b35e8';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();c.shadowBlur=0;c.strokeStyle='#ffffff35';c.lineWidth=2;c.stroke();c.restore()}
 function drawSetup(){
  const g=c.createLinearGradient(0,0,1024,768);g.addColorStop(0,'#1a2d56');g.addColorStop(.55,'#101a35');g.addColorStop(1,'#050914');c.fillStyle=g;c.fillRect(0,0,1024,768);
- c.fillStyle='#8fcaff';c.beginPath();c.arc(82,76,28,0,Math.PI*2);c.fill();text('◉',82,77,28,'center');
- text('ARSHOBR OS',130,62,25);text('SPATIAL SYSTEM SETUP',130,94,14);
- text('ШАГ '+(setupStep+1)+' / 4',958,78,18,'right');
- rr(42,132,940,7,4,'#ffffff20');rr(42,132,940*(setupStep+1)/4,7,4,'#82bdff');
- setupCard(42,168,940,475);
- const titles=['Добро пожаловать в ArshobrOS','Настрой посадку шлема','Включи отслеживание рук','Контроллеры и звук'];
- const labels=['WELCOME TO YOUR SPACE','HEADSET FIT','HAND TRACKING','CONTROLLERS & AUDIO'];
- text(labels[setupStep],82,210,15);setupText(titles[setupStep],82,250,850,48,'bold 42px system-ui','#ffffff');
- if(setupStep===0){
-  setupText('Это начальная настройка прямо внутри VR-пространства. После неё ты попадёшь в ту же самую систему, без перезагрузки интерфейса.',84,340,820,36,'25px system-ui');
-  rr(82,430,860,76,20,'#ffffff12');text('✦',116,468,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,468,22);
-  btn(82,530,300,58,'Проверить руки',()=>initHands().then(()=>{setupCamera='Камера включена, загружается распознавание рук…';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),18);
-  setupText(setupCamera,410,542,280,24,'16px system-ui','#a9c5eb');
-  setupText('Можно запустить систему сразу или сначала проверить камеру.',410,584,500,22,'16px system-ui','#a9c5eb');
- }else if(setupStep===1){
-  setupText('Положи телефон в Cardboard-совместимый шлем и подстрой расстояние между изображениями. Выбирай комфортное значение, не заставляй глаза напрягаться.',84,340,820,36,'23px system-ui');
-  rr(84,468,856,112,20,'#ffffff12');text('Межзрачковое расстояние (IPD)',112,498,20);text(S.ipd+' мм',820,498,28,'right');
-  btn(112,520,90,48,'−',()=>{S.ipd=clamp(S.ipd-1,50,80);keep();drawSetup()},28);
-  btn(220,520,90,48,'+',()=>{S.ipd=clamp(S.ipd+1,50,80);keep();drawSetup()},28);
-  text('Настраивается по комфорту и чёткости изображения.',350,544,18);
- }else if(setupStep===2){
-  setupText('Разреши браузеру доступ к камере. Она нужна MediaPipe для распознавания положения рук и отображения перчаток в пространстве.',84,340,820,36,'23px system-ui');
-  rr(84,470,856,108,20,'#ffffff12');text('КАМЕРА',112,500,18);setupText(setupCamera,112,532,760,25,'18px system-ui','#a9c5eb');
-  btn(690,492,220,60,'Включить руки',()=>initHands().then(()=>{setupCamera='Отслеживание активно. Сведи большой и указательный пальцы для нажатия.';draw()}).catch(e=>{setupCamera='Нет доступа: '+e.message;draw()}),18);
- }else{
-  setupText('Подключи Bluetooth- или USB-геймпад. Можно продолжить и без него. Кнопки громкости телефона можно назначить на регулировку IPD или звука.',84,340,820,36,'23px system-ui');
-  rr(84,468,856,112,20,'#ffffff12');text('ГЕЙМПАД',112,498,18);setupText(setupPad,112,530,470,24,'17px system-ui','#a9c5eb');
-  btn(650,490,260,58,'Громкость: '+(S.vol==='ipd'?'IPD':'звук'),()=>{S.vol=S.vol==='ipd'?'sound':'ipd';keep();draw()},18);
- }
- btn(82,674,190,62,'Назад',()=>{setupStep=Math.max(0,setupStep-1);draw()},22);
- if(setupStep<3)btn(340,674,250,62,'Продолжить  ›',()=>{setupStep++;draw()},21);
- btn(710,674,232,62,'▶  СТАРТ',()=>launchSystem(),23);
- for(let i=0;i<4;i++){c.fillStyle=i===setupStep?'#9acbff':'#ffffff44';c.beginPath();c.arc(492+i*18,705,i===setupStep?5:3,0,Math.PI*2);c.fill()}
- text('ARSHOBR OS  ·  QUEST-STYLE SPATIAL INTERFACE',512,754,12,'center');
+ c.fillStyle='#8fcaff';c.beginPath();c.arc(512,190,42,0,Math.PI*2);c.fill();text('◉',512,191,40,'center');
+ text('ARSHOBR OS',512,285,48,'center');text('SPATIAL SYSTEM',512,330,19,'center');
+ setupCard(172,390,680,230);
+ setupText('Добро пожаловать. Нажми кнопку ниже, чтобы сразу войти в систему.',232,440,560,38,'26px system-ui','#d5e2ff');
+ btn(312,520,400,72,'▶  СТАРТ',()=>launchSystem(),30);
+ text('После запуска можно настроить камеру и управление в настройках.',512,680,17,'center');
 }
 function launchSystem(){
  setupMode=false;S.done=true;keep();try{const AC=window.AudioContext||window.webkitAudioContext;if(!ac&&AC)ac=new AC();ac?.resume?.().catch(()=>{})}catch(e){console.warn('Audio unavailable:',e)}vr=true;awake();startHud();
