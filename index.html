@@ -99,8 +99,9 @@ function drawSetup(){
  if(setupStep===0){
   setupText('Это начальная настройка прямо внутри VR-пространства. После неё ты попадёшь в ту же самую систему, без перезагрузки интерфейса.',84,340,820,36,'25px system-ui');
   rr(82,430,860,76,20,'#ffffff12');text('✦',116,468,32);text('Одна 3D-сцена · стерео для двух глаз · единое управление',158,468,22);
-  btn(82,530,300,58,'Включить управление руками',()=>initHands().then(()=>{setupCamera='Руки отслеживаются. Сведи большой и указательный пальцы для нажатия.';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),17);
-  setupText(setupCamera,410,542,520,24,'17px system-ui','#a9c5eb');
+  btn(82,530,300,58,'Проверить руки',()=>initHands().then(()=>{setupCamera='Камера включена, загружается распознавание рук…';draw()}).catch(e=>{setupCamera='Ошибка камеры: '+e.message;draw()}),18);
+  setupText(setupCamera,410,542,280,24,'16px system-ui','#a9c5eb');
+  btn(710,530,232,58,'▶  СТАРТ',()=>launchSystem(),24);
  }else if(setupStep===1){
   setupText('Положи телефон в Cardboard-совместимый шлем и подстрой расстояние между изображениями. Выбирай комфортное значение, не заставляй глаза напрягаться.',84,340,820,36,'23px system-ui');
   rr(84,468,856,112,20,'#ffffff12');text('Межзрачковое расстояние (IPD)',112,498,20);text(S.ipd+' мм',820,498,28,'right');
@@ -127,7 +128,7 @@ function launchSystem(){
  toast('Система запущена. Поверни телефон горизонтально и установи его в шлем.');
  setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен HTTPS и Chrome')},5000);
  document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
- initHands().catch(e=>toast('Руки: '+e.message));draw();
+ initHands().then(()=>toast('Камера включена. Покажи ладони перед камерой.')).catch(e=>toast('Руки не запущены: '+e.message));draw();
 }
 
 function draw(){
