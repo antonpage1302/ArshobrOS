@@ -19,8 +19,8 @@ const $=id=>document.getElementById(id), v=$('v'), V=(x=0,y=0,z=0)=>new T.Vector
 let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2,gloves:true,dof:16}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{} S.done=false;
 const keep=()=>{try{localStorage.arsh=JSON.stringify(S)}catch{}};
 if(location.hash.length>1){localStorage.tok=location.hash.slice(1);history.replaceState(0,'','./')}
-const api=async(p,o={})=>{const r=await fetch((location.hostname.endsWith('github.io')?'http://127.0.0.1:8080':'')+'/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
-let server=false; try{await api('files');server=true}catch{}
+const api=async(p,o={})=>{const r=await fetch('/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
+let server=!location.hostname.endsWith('github.io'); if(server){try{await api('files')}catch{server=false}}
 /* файлы: папка телефона через сервер, иначе память браузера */
 const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('arsh',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{const r=fn(q.result.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=no};q.onerror=no});
 const q=n=>'file?n='+encodeURIComponent(n);
