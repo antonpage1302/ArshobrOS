@@ -89,7 +89,7 @@ function draw(){
  B=[];c.clearRect(0,0,1024,768);pane.visible=app!='home';dpane.visible=app!='setup';GU.solid.value=S.glass?0:1;
  if(app!='home'&&app!='setup'){rr(20,20,984,596,44,'#ffffff0a');btn(910,34,76,64,'✕',()=>open('home'));
   text({files:'Файлы',view:view?.n,kb:kb.title,wifi:'Wi-Fi',set:'Настройки'}[app]||'',52,68,34)}
- if(app=='web'){btn(40,40,90,64,'←',()=>send({hv:'back'}));btn(142,40,500,64,web.url?web.url.replace(/^https?:\/\//,'').slice(0,32):'Адрес или поиск',()=>ask('Адрес или поиск',go),26);btn(654,40,110,64,'⌨',typeIn);btn(776,40,110,64,'↵',()=>send({hv:'key',key:'Enter'}));
+ if(app=='web'){btn(40,40,90,64,'←',()=>send({hv:'back'}));btn(554,40,90,64,'⛶',()=>setFull(true));btn(142,40,400,64,web.url?web.url.replace(/^https?:\/\//,'').slice(0,32):'Адрес или поиск',()=>ask('Адрес или поиск',go),26);btn(654,40,110,64,'⌨',typeIn);btn(776,40,110,64,'↵',()=>send({hv:'key',key:'Enter'}));
   if(!web.url)[['Google','google.com'],['YouTube','m.youtube.com'],['Википедия','ru.wikipedia.org'],['DuckDuckGo','duckduckgo.com']].forEach(([l,u],i)=>btn(52+i%2*465,180+(i>>1)*150,455,130,l,()=>go(u),40))}
  if(app=='files'){files.slice(page*6,page*6+6).forEach((n,i)=>btn(52,120+i*70,920,60,n,()=>openFile(n),26));
   btn(52,545,200,56,'◀',()=>{page=Math.max(0,page-1);draw()});btn(270,545,200,56,'▶',()=>{if((page+1)*6<files.length)page++;draw()});if(!files.length)text('Пусто: сделайте скрин или заметку',512,300,30,'center')}
@@ -156,7 +156,7 @@ function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position
  for(const[k,a,b]of[['x',-3.8,3.8],['y',.07,2.75],['z',-3.8,3.8]])if(p[k]<a||p[k]>b){p[k]=clamp(p[k],a,b);o.v[k]*=-.6}})}
 const E=R.domElement,mouse=e=>{let x=e.clientX,w=innerWidth,l=0;if(vr){[l,w]=eyes();const r=e.clientX>innerWidth/2;x-=l[r?1:0]}ray.setFromCamera({x:x/w*2-1,y:1-e.clientY/innerHeight*2},cam)};
 const coarse=matchMedia('(pointer:coarse)').matches,gazeRay=()=>ray.set(cam.position,V(0,0,-1).applyQuaternion(cam.quaternion));let gazing=false;
-E.onpointerdown=e=>{gazing=vr&&coarse;gazing?gazeRay():mouse(e);down('m',1)};E.onpointermove=e=>{if(!gazing){mouse(e);drag('m',1)}};E.onpointerup=E.onpointercancel=()=>{gazing=false;up('m')};E.onwheel=e=>send({hv:'scroll',x:472,y:240,dy:e.deltaY});
+E.onpointerdown=e=>{if(web.full){const[L,w]=eyes();fdown('m',e.clientX-L[e.clientX>innerWidth/2?1:0],e.clientY);fup('m');return}gazing=vr&&coarse;gazing?gazeRay():mouse(e);down('m',1)};E.onpointermove=e=>{if(!gazing){mouse(e);drag('m',1)}};E.onpointerup=E.onpointercancel=()=>{gazing=false;up('m')};E.onwheel=e=>send({hv:'scroll',x:472,y:240,dy:e.deltaY});
 
 /* руки и радужные перчатки */
 let lm,lastV=-1;const hands=[],LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
@@ -185,7 +185,7 @@ async function initHands(){
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;headPos(vw,vh);
  for(let h=0;h<2;h++){const s=r.landmarks[h],H=hands[h]||=glove();
-  if(!s){H.on=H.poke=false;up('p'+h);H.g.visible=false;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
+  if(!s){fup(h);H.was=false;H.on=H.poke=false;up('p'+h);H.g.visible=false;scene.remove(H.cur);H.hist=[];up(h);H.pinch=false;continue}
   const w=r.worldLandmarks[h],px=Math.hypot((s[9].x-s[0].x)*vw,(s[9].y-s[0].y)*vh),Z=clamp(f*Math.hypot(w[9].x-w[0].x,w[9].y-w[0].y)/px,.25,.8);
   const now=s.map(p=>{const d=Z*(1+p.z*vw/f);return V((p.x-.5)*vw/f*d,(.5-p.y)*vh/f*d,-d)});
   /* 6DoF: текущий кадр против 15 прошлых */
@@ -198,6 +198,7 @@ function track(){
   const yy=pts[9].clone().sub(pts[0]).normalize(),zz=pts[17].clone().sub(pts[5]).cross(yy).normalize();H.q.setFromRotationMatrix(new T.Matrix4().makeBasis(yy.clone().cross(zz),yy,zz));
   H.pinch=was?ratio<.5:ratio<.28;ray.set(cam.position,tip.sub(cam.position).normalize());
   const hit=ray.intersectObject(panel)[0];scene.add(H.cur);H.cur.position.copy(hit?hit.point:ray.ray.at(1.2,V()));H.cur.scale.setScalar(.008);
+  if(web.full){H.pinch=ratio<(was?.5:.28);H.tip.copy(pts[4]).add(pts[8]).multiplyScalar(.5);fullHand(h,H);continue}
   // касание пальцем: кончик указательного проходит сквозь окно
   const t8=ui.worldToLocal(pts[8].clone()),dz=t8.z*ui.scale.z,poked=H.poke;
   H.poke=!grabs[h]&&Math.abs(t8.x)<.6&&Math.abs(t8.y)<.45&&(poked?dz<.035:dz<=0&&H.front);H.front=dz>.008;
@@ -221,6 +222,7 @@ function go(s){s=s.trim();app='web';if(s){if(!/^https?:\/\//i.test(s))s=s.includ
 const typeIn=()=>ask('Текст в поле на сайте',t=>{app='web';draw();[...t].forEach(key=>send({hv:'key',key}))});
 addEventListener('message',e=>{const i=wraps.findIndex(w=>w.f.contentWindow===e.source),m=e.data;if(i<0||!m?.hv)return;
  if(m.hv=='realkey')send({hv:'key',key:m.key});
+ if(m.hv=='xrstate'&&i==0){if(m.on){web.xr=true;web.full=true;wraps[1].f.src='about:blank'}else if(web.xr)setFull(false)}
  if(m.hv!='url')return;web.ok=true;web.urls[i]=m.url;if(i)return;web.url=m.url;draw();clearTimeout(web.timer);
  web.timer=setTimeout(()=>{const u=web.urls[0];if(web.urls[1]!==u&&web.synced!==u)wraps[1].f.src=web.synced=u},1500)});
 setInterval(()=>wraps[1].f.contentWindow?.postMessage({hv:'mute'},'*'),1000); // чтобы звук не двоился
@@ -251,7 +253,8 @@ function overlay(i,x,w,H){ // место окна сайта, своя рука 
 const padDot=new T.Mesh(sg,new T.MeshBasicMaterial({color:0xffb020}));padDot.scale.setScalar(.01);padDot.visible=false;scene.add(padDot);
 let padX=0,padY=0,padB=[],padOff=false;
 function pad(dt){
- if(padOff)return;let g;try{g=[...navigator.getGamepads?.()||[]].find(Boolean)}catch{padOff=true;toast('Это окно запрещает геймпад: откройте сайт в Chrome');return}
+ if(padOff)return;
+ if(web.full){const q=[...navigator.getGamepads?.()||[]].find(Boolean);if(q?.buttons[8]?.pressed)setFull(false);const d=q?.axes[3]||0;if(!web.xr&&Math.abs(d)>.15)send({hv:'scroll',x:200,y:200,dy:d*14});return}let g;try{g=[...navigator.getGamepads?.()||[]].find(Boolean)}catch{padOff=true;toast('Это окно запрещает геймпад: откройте сайт в Chrome');return}
  if(!g){padDot.visible=false;return}
  const dz=a=>Math.abs(a||0)>.15?a:0,b=g.buttons.map(k=>k.pressed),x=dz(g.axes[0]),y=dz(g.axes[1]),sc=dz(g.axes[3]);
  if(x||y||b[0])padDot.visible=true;padX=clamp(padX-x*dt*1.2,-.9,.9);padY=clamp(padY-y*dt*1.2,-.7,.7);
@@ -295,6 +298,38 @@ function headPos(vw,vh){
  acc.add(V(-rx*1.5/48,ry*1.5/48,-(bz-1)*1.5).applyAxisAngle(Y,e.y).multiplyScalar(.25)).multiplyScalar(.995).clampLength(0,.7);
  path.push(acc.clone());while(path.length>S.win)path.shift();
 }
+/* полный экран на два глаза и эмуляция Meta Quest 2 (WebXR) */
+const keys=new Set(),fheld={};
+addEventListener('keydown',e=>{keys.add(e.code);if(e.code=='Escape'&&web.full)setFull(false)});addEventListener('keyup',e=>keys.delete(e.code));
+const exits=[0,1].map(()=>{const b=document.createElement('button');b.textContent='Выйти';b.style.cssText='position:fixed;top:4px;width:130px;height:40px;transform:translateX(-50%);z-index:3;display:none;pointer-events:none';document.body.append(b);return b});
+function setFull(on){
+ web.full=on;if(!on){if(web.xr){wraps[0].f.contentWindow?.postMessage({hv:'xrend'},'*');web.xr=false;wraps[1].f.src=web.url}
+  exits.forEach(b=>b.style.display='none');wraps.forEach(w=>{w.f.style.width=FW+'px';w.f.style.height=FH+'px'});draw()}
+}
+function fullFrame(W,H){ // обычный сайт: по копии на глаз; WebXR: один iframe на оба глаза
+ const[L,w]=eyes();
+ wraps.forEach((wr,i)=>{const one=web.xr,fw=one?W:w;wr.d.style.display=one&&i?'none':'block';wr.d.style.left=(one?0:L[i])+'px';wr.d.style.width=fw+'px';
+  wr.f.style.width=fw+'px';wr.f.style.height=H+'px';wr.f.style.transform='none'});
+ exits.forEach((b,i)=>{b.style.display='block';b.style.left=L[i]+w/2+'px'});
+ for(const h of hands)if(h?.on&&h.xy){og.fillStyle=h.pinch?'#5dffb0':'#fff';for(const x of L){og.beginPath();og.arc(x+h.xy.x,h.xy.y,h.pinch?9:6,0,7);og.fill()}}
+}
+function fdown(id,x,y){const w=eyes()[1];if(y<50&&Math.abs(x-w/2)<70){click(0);setFull(false);return}if(!web.xr)fheld[id]={x,y,sy:y,ly:y,moved:false}}
+function fmove(id,x,y){const f=fheld[id];if(!f)return;if(Math.abs(y-f.sy)>20)f.moved=true;if(f.moved)send({hv:'scroll',x:f.x,y:f.y,dy:(f.ly-y)*1.5});f.ly=y}
+function fup(id){const f=fheld[id];if(!f)return;delete fheld[id];if(!f.moved){click(0);send({hv:'tap',x:f.x,y:f.y})}}
+function fullHand(h,H){
+ const n=H.tip.clone().project(cam),x=(n.x+1)/2*eyes()[1],y=(1-n.y)/2*innerHeight;H.xy={x,y};
+ if(H.pinch&&!H.was)fdown(h,x,y);else if(H.pinch)fmove(h,x,y);else if(H.was)fup(h);H.was=H.pinch;
+}
+function sendXR(){
+ const gp=(()=>{try{return[...navigator.getGamepads()].find(Boolean)}catch{}})(),ax=i=>Math.abs(gp?.axes[i]||0)>.15?gp.axes[i]:0,bt=i=>gp?.buttons[i]?.value||0,k=c=>keys.has(c)?1:0;
+ const seen=hands.filter(h=>h?.on).sort((a,b)=>a.xy?.x-b.xy?.x),side={left:seen.length>1?seen[0]:null,right:seen.at(-1)||null};
+ const pack=(H,right)=>{if(!H&&!gp&&!right)return null;
+  const p=H?H.tip:cam.localToWorld(V(right?.2:-.2,-.25,-.4)),q=H?new T.Quaternion().setFromUnitVectors(V(0,0,-1),p.clone().sub(cam.position).normalize()):cam.quaternion;
+  const fist=H&&[12,16,20].reduce((a,i)=>a+H.j[i].position.distanceTo(H.j[0].position),0)/3<H.j[0].position.distanceTo(H.j[9].position)*1.15;
+  return{p:p.toArray(),q:q.toArray(),t:Math.max(H?.pinch?1:0,bt(right?7:6)),g:Math.max(fist?1:0,bt(right?5:4)),
+   x:right?ax(2):ax(0)+k('KeyD')-k('KeyA'),y:right?ax(3):ax(1)+k('KeyS')-k('KeyW'),b:right?{'a-button':bt(0),'b-button':bt(1)}:{'x-button':bt(2),'y-button':bt(3)}}};
+ wraps[0].f.contentWindow?.postMessage({hv:'xr',ipd:S.ipd/1000,head:{p:cam.position.toArray(),q:cam.quaternion.toArray()},left:pack(side.left,false),right:pack(side.right,true)},'*');
+}
 R.setAnimationLoop(t=>{
  const dt=Math.min(.05,(t-prev)/1000);prev=t;try{track()}catch(e){console.error(e)}if(vr)pad(dt);reticle.visible=vr&&coarse;if(gazing){gazeRay();drag('m',1)}physics(dt,t);
  const m=V();path.forEach(p=>m.add(p));if(jy){jv-=9.8*dt;jy+=jv*dt;if(jy<=0){jy=jv=0;click(0)}}
@@ -308,6 +343,7 @@ R.setAnimationLoop(t=>{
  R.setScissorTest(false);R.clear();R.setScissorTest(true);
  if(over.width!=W||over.height!=H){over.width=W;over.height=H}og.clearRect(0,0,W,H);if(!vr)wraps[1].d.style.display='none';
  const side=V(1,0,0).applyQuaternion(cam.quaternion);
+ if(web.full){cam.updateMatrixWorld();fullFrame(W,H);if(web.xr)sendXR();return}exits.forEach(b=>b.style.display='none');
  L.forEach((x,i)=>{const o=vr&&!camOn?(i?.032:-.032):0;cam.position.addScaledVector(side,o);cam.aspect=w/H;cam.updateProjectionMatrix();renderEye(x,w,H);overlay(i,x,w,H);cam.position.addScaledVector(side,-o)});
 });
 /* громкость телефона приходит с сервера */
