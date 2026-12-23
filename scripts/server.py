@@ -163,6 +163,16 @@ class H(SimpleHTTPRequestHandler):
                 if sec != 'open':
                     cmd += ' ' + shlex.quote(j['pw'])
             return self.reply(run(['rish', '-c', cmd]).strip()[:60] or 'Команда отправлена')
+        if url.path == '/api/bt':
+            if not shutil.which('rish'):
+                return self.reply('Не найден rish: настройте Shizuku в Termux', 500)
+            if self.command == 'GET':
+                out = run(['rish', '-c', 'dumpsys bluetooth_manager']).split('Bonded devices:')
+                names = re.findall(r'^\s*(?:[0-9A-FX]{2}:){5}[0-9A-F]{2}\s*(?:\[[^\]]*\])?\s*(.+)$', out[1].split('\n\n')[0], re.M) if len(out) > 1 else []
+                return self.reply(json.dumps(names), kind='application/json')
+            j = json.loads(body)
+            cmd = 'am start -a android.settings.BLUETOOTH_SETTINGS' if 'settings' in j else 'cmd bluetooth_manager ' + ('enable' if j['on'] else 'disable')
+            return self.reply(run(['rish', '-c', cmd]).strip()[:60] or 'Команда отправлена')
         self.reply('нет такого', 404)
 
     do_GET = do_POST = do_DELETE = do_HEAD = handle_any
