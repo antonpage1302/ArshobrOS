@@ -3,7 +3,7 @@
 #setup{position:fixed;inset:0;display:grid;place-content:center;gap:10px;padding:16px;background:#1a2a4488;backdrop-filter:blur(18px)}
 button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid #fff6;background:#ffffff26;color:#fff}option{color:#000}#go{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;background:transparent;border:0;border-radius:0;color:transparent;z-index:10;cursor:pointer}
 </style></head><body>
-<div id="setup"><h2>Arshobr OS</h2><small>Update 4.0, Version 27 · сборка 31</small>
+<div id="setup"><h2>Arshobr OS</h2><small>Update 4.0, Version 27 · сборка 32</small>
 <p id="hint">Загрузка…</p><div id="st"></div><button id="go" aria-label="Запустить VR"></button></div>
 <video id="v" playsinline muted hidden></video>
 <script>addEventListener('error',e=>{const h=document.getElementById('hint');if(h)h.textContent='Ошибка: '+(e.message||'файл не загрузился')},true)</script>
@@ -96,7 +96,7 @@ function closeWin(w){if(w===wins[0]){use(w);return open('home')}use(wins[0]);sce
 function launch(a){const old=wins.find(w=>appOf(w)==a);if(old){use(old);return toast('Уже открыто')}
  if(appOf(wins[0])=='home'){use(wins[0]);return open(a)}
  const slot=[1,2,3].find(n=>!wins.some(w=>w.slot==n));if(!slot)return toast('Максимум 4 окна');use(makeWin(slot));open(a)}
-const goHome=()=>{wins.slice(1).forEach(closeWin);closeWin(wins[0])};
+const goHome=()=>{wins.slice(1).forEach(closeWin);closeWin(wins[0]);const u=wins[0].ui;u.position.set(0,S.eye-.05,-.6);u.rotation.set(0,0,0);u.userData.dy=-.05};
 const btCmd=body=>api('bt',{method:'POST',body:JSON.stringify(body)}).then(r=>r.text()).then(toast,e=>toast(e.message));
 const toast=t=>{msg=t;msgT=Date.now()+3000;draw()};
 const rr=(x,y,w,h,r,fill)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#fffc');g.addColorStop(.4,'#fff1');g.addColorStop(1,'#fff8');c.strokeStyle=g;c.lineWidth=2;c.stroke()};
@@ -104,7 +104,7 @@ const text=(t,x,y,s=30,al='left')=>{c.fillStyle='#fff';c.font=s+'px system-ui';c
 const btn=(x,y,w,h,label,fn,s=30)=>{rr(x,y,w,h,22,'#ffffff30');text(label,x+w/2,y+h/2,s,'center');B.push({x,y,w,h,fn})};
 function draw(){
  B=[];c.clearRect(0,0,1024,768);pane.visible=app!='home';if(dpane)dpane.visible=app!='setup';GU.solid.value=S.glass?0:1;
- if(app!='home'&&app!='setup'){rr(20,20,984,596,44,'#ffffff0a');c.beginPath();c.arc(58,68,17,0,7);c.fillStyle='#ff5f57';c.fill();B.push({x:30,y:40,w:60,h:56,fn:()=>closeWin(cur)});
+ if(app!='home'&&app!='setup'){rr(20,20,984,596,44,'#ffffff0a');c.beginPath();c.roundRect(442,25,140,11,6);c.fillStyle='#fffb';c.fill();c.beginPath();c.arc(58,68,17,0,7);c.fillStyle='#ff5f57';c.fill();B.push({x:30,y:40,w:60,h:56,fn:()=>closeWin(cur)});
   text({files:'Файлы',view:view?.n,kb:kb.title,wifi:'Wi-Fi',set:'Настройки',bt:'Bluetooth'}[app]||'',100,68,34)}
  if(app=='web'){btn(96,40,80,64,'←',()=>send({hv:'back'}));btn(554,40,90,64,'⛶',()=>setFull(true));btn(186,40,356,64,web.url?web.url.replace(/^https?:\/\//,'').slice(0,32):'Адрес или поиск',()=>ask('Адрес или поиск',go),26);btn(654,40,110,64,'⌨',typeIn);btn(776,40,110,64,'↵',()=>send({hv:'key',key:'Enter'}));
   if(!web.url)[['Google','google.com'],['YouTube','m.youtube.com'],['Википедия','ru.wikipedia.org'],['DuckDuckGo','duckduckgo.com']].forEach(([l,u],i)=>btn(52+i%2*465,180+(i>>1)*150,455,130,l,()=>go(u),40))}
@@ -161,15 +161,20 @@ function center(){const f=V(0,0,-1).applyQuaternion(raw);yaw0=Math.atan2(-f.x,-f
 /* луч, захват и бросок */
 const ray=new T.Raycaster(),grabs={};let ac;
 function click(x){const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}
+const winGrab={}; // перетаскивание окон
+function moveWin(m,reach){
+ const p=ray.ray.at(clamp(m.d*(reach/m.r)**1.5,.3,1.8),V()).add(m.off),u=m.w.ui,dx=cam.position.x-p.x,dz=cam.position.z-p.z;
+ u.position.copy(p);u.userData.dy=p.y-S.eye-cy;u.rotation.set(-Math.atan2(cam.position.y-p.y,Math.hypot(dx,dz)),Math.atan2(dx,dz),0,'YXZ'); // окно смотрит на вас
+}
 function down(id,reach){
  const h=hitUI();
- if(h){use(wins.find(w=>w.panel===h.object));const x=h.uv.x*1024,y=(1-h.uv.y)*768,b=B.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);if(b){click(h.point.x);b.fn();draw();return}if(app=='web'&&web.url&&x>40&&x<984&&y>130&&y<610){held[id]={x:x-40,y:y-130,start:y,last:y,moved:false};return}if(app!='home'&&y<616)return}
+ if(h){use(wins.find(w=>w.panel===h.object));const x=h.uv.x*1024,y=(1-h.uv.y)*768,b=B.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h);if(b){click(h.point.x);b.fn();draw();return}if(app!='setup'&&((app!='home'&&y<112)||(dpane&&y>640&&x<215))){click(h.point.x);winGrab[id]={w:cur,d:h.distance,r:reach,off:ui.position.clone().sub(h.point)};return}if(app=='web'&&web.url&&x>40&&x<984&&y>130&&y<610){held[id]={x:x-40,y:y-130,start:y,last:y,moved:false};return}if(app!='home'&&y<616)return}
  let best,bd=.14;for(const o of objs){const d=ray.ray.distanceToPoint(o.g.position);if(d<bd){bd=d;best=o}}
  if(best){click(best.g.position.x);best.on=false;grabs[id]={o:best,d:best.g.position.distanceTo(cam.position),r:reach,last:best.g.position.clone(),t:performance.now(),vel:V()};const H=typeof id=='number'&&hands[id],g=grabs[id];if(H){g.hand=H;g.rel=H.q.clone().invert().multiply(best.g.quaternion);g.last.copy(H.tip)}}
 }
-function drag(id,reach){const s=held[id];if(s){const h=hitUI();if(!h)return;const y=(1-h.uv.y)*768;if(Math.abs(y-s.start)>20)s.moved=true;if(s.moved)send({hv:'scroll',x:s.x,y:s.y,dy:(s.last-y)*1.5});s.last=y;return}const g=grabs[id];if(!g)return;const p=g.hand?g.hand.tip.clone():ray.ray.at(clamp(g.d*(reach/g.r)**2,.3,4),V()),t=performance.now();
+function drag(id,reach){if(winGrab[id])return moveWin(winGrab[id],reach);const s=held[id];if(s){const h=hitUI();if(!h)return;const y=(1-h.uv.y)*768;if(Math.abs(y-s.start)>20)s.moved=true;if(s.moved)send({hv:'scroll',x:s.x,y:s.y,dy:(s.last-y)*1.5});s.last=y;return}const g=grabs[id];if(!g)return;const p=g.hand?g.hand.tip.clone():ray.ray.at(clamp(g.d*(reach/g.r)**2,.3,4),V()),t=performance.now();
  g.vel.lerp(p.clone().sub(g.last).divideScalar(Math.max(.016,(t-g.t)/1000)),.5);g.last.copy(p);g.t=t;g.o.g.position.copy(p);if(g.hand)g.o.g.quaternion.copy(g.hand.q).multiply(g.rel)}
-function up(id){const s=held[id];if(s){delete held[id];if(!s.moved){click(s.x/FW*2-1);send({hv:'tap',x:s.x,y:s.y})}return}const g=grabs[id];if(!g)return;g.o.v.copy(g.vel).clampLength(0,6);g.o.on=true;delete grabs[id]}
+function up(id){delete winGrab[id];const s=held[id];if(s){delete held[id];if(!s.moved){click(s.x/FW*2-1);send({hv:'tap',x:s.x,y:s.y})}return}const g=grabs[id];if(!g)return;g.o.v.copy(g.vel).clampLength(0,6);g.o.on=true;delete grabs[id]}
 function physics(dt,t){objs.forEach((o,i)=>{if(!o.on)return;const p=o.g.position;
  if(S.grav)o.v.y-=9.8*dt;else{o.v.multiplyScalar(Math.pow(.2,dt));p.y+=Math.sin(t/500+i)*.04*dt}
  p.addScaledVector(o.v,dt);o.g.rotation.y+=dt;o.g.rotation.x+=o.v.z*dt;
@@ -221,7 +226,7 @@ function track(){
   if(web.full){H.pinch=ratio<(was?.5:.28);H.tip.copy(pts[4]).add(pts[8]).multiplyScalar(.5);fullHand(h,H);continue}
   // касание пальцем: кончик указательного проходит сквозь окно
   let dz=9,pw=null;for(const w of wins){const t=w.ui.worldToLocal(pts[8].clone()),d=t.z*w.ui.scale.z;if(Math.abs(t.x)<.6&&Math.abs(t.y)<.45&&Math.abs(d)<Math.abs(dz)){dz=d;pw=w}}
-  const poked=H.poke;H.poke=!grabs[h]&&!!pw&&(poked?dz<.035:dz<=0&&H.front);H.front=dz>.008;
+  const poked=H.poke;H.poke=!grabs[h]&&!winGrab[h]&&!!pw&&(poked?dz<.035:dz<=0&&H.front);H.front=dz>.008;
   if(H.poke||poked){H.win=pw||H.win;const nv=V(0,0,1).applyQuaternion(H.win.ui.quaternion);ray.set(pts[8].clone().addScaledVector(nv,.2),nv.negate());if(!poked)down('p'+h,1);else if(H.poke)drag('p'+h,1);else up('p'+h);continue}
   if(H.pinch&&!was)down(h,reach);else if(H.pinch)drag(h,reach);else if(was)up(h);
  }
@@ -375,7 +380,7 @@ R.setAnimationLoop(t=>{
  const dt=Math.min(.05,(t-prev)/1000);prev=t;try{track()}catch(e){console.error(e)}if(vr)pad(dt);reticle.visible=vr&&coarse;if(gazing){gazeRay();drag('m',1)}physics(dt,t);
  const m=V();path.forEach(p=>m.add(p));if(jy){jv-=9.8*dt;jy+=jv*dt;if(jy<=0){jy=jv=0;click(0)}}
  cy+=((sit?-.6:0)-cy)*Math.min(1,dt*8);
- cam.position.set(0,S.eye+jy+cy,0).addScaledVector(m,1/(path.length||1));wins.forEach(w=>w.ui.position.y=S.eye-.05+cy);
+ cam.position.set(0,S.eye+jy+cy,0).addScaledVector(m,1/(path.length||1));wins.forEach(w=>w.ui.position.y=S.eye+cy+(w.ui.userData.dy??-.05));
  skin.forEach((m,i)=>m.color.setHSL((t/4000+i/6)%1,1,.55));
  const W=innerWidth,H=innerHeight;if(E.width!=Math.floor(W*R.getPixelRatio())||E.height!=Math.floor(H*R.getPixelRatio()))R.setSize(W,H);
  const[L,w]=vr?eyes():[[0],W],camOn=ar&&v.videoWidth;house.visible=!camOn;scene.background=camOn?vt:null;
