@@ -1,20 +1,21 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Arshobr OS</title>
 <style>body{margin:0;overflow:hidden;background:#111;color:#fff;font:16px system-ui;touch-action:none}
 #setup{position:fixed;inset:0;display:grid;place-content:center;gap:10px;padding:16px;background:#1a2a4488;backdrop-filter:blur(18px)}
-button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid #fff6;background:#ffffff26;color:#fff}option{color:#000}#go{position:fixed;inset:0;width:100%;height:100%;opacity:0;border:0;border-radius:0;z-index:10}
+button,select{font:inherit;padding:10px 18px;border-radius:14px;border:1px solid #fff6;background:#ffffff26;color:#fff}option{color:#000}#go{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;background:transparent;border:0;border-radius:0;color:transparent;z-index:10;cursor:pointer}
 </style></head><body>
-<div id="setup"><h2>Arshobr OS</h2><small>Update 4.0, Version 27</small>
-<p>Коснитесь экрана, чтобы начать</p><div id="st"></div><button id="go">Запустить VR</button></div>
+<div id="setup"><h2>Arshobr OS</h2><small>Update 4.0, Version 27 · сборка 31</small>
+<p id="hint">Загрузка…</p><div id="st"></div><button id="go" aria-label="Запустить VR"></button></div>
 <video id="v" playsinline muted hidden></video>
+<script>addEventListener('error',e=>{const h=document.getElementById('hint');if(h)h.textContent='Ошибка: '+(e.message||'файл не загрузился')},true)</script>
 <script type="module">
 const local=(a,b)=>import(a).catch(()=>import(b)), CDN='https://cdn.jsdelivr.net/npm/';
 const T=await local('./vendor/three.module.js',CDN+'three@0.160.0/build/three.module.js');
 const $=id=>document.getElementById(id), v=$('v'), V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=T.MathUtils.clamp;
-let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2,hand:'mini',win:16,eye:1.5}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{}
+let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2,hand:'mini',win:16,eye:1.5,body:true}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{}
 const keep=()=>{try{localStorage.arsh=JSON.stringify(S)}catch{}};
 if(location.hash.length>1){localStorage.tok=location.hash.slice(1);history.replaceState(0,'','./')}
 const api=async(p,o={})=>{const r=await fetch((location.hostname.endsWith('github.io')?'http://127.0.0.1:8080':'')+'/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
-let server=false; try{await api('files');server=true}catch{}
+let server=false;api('files').then(()=>server=true,()=>{}); // не задерживает запуск
 /* файлы: папка телефона через сервер, иначе память браузера */
 const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('arsh',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{const r=fn(q.result.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=no};q.onerror=no});
 const q=n=>'file?n='+encodeURIComponent(n);
@@ -120,7 +121,7 @@ function draw(){
  if(app=='bt'){btList.slice(0,8).forEach((n,i)=>text(n,70,135+i*48,30));if(!btList.length)text('Сопряжённых устройств не видно',512,300,30,'center');
   btn(52,535,290,62,'Включить',()=>btCmd({on:true}));btn(360,535,290,62,'Выключить',()=>btCmd({on:false}));btn(668,535,290,62,'Сопряжение',()=>btCmd({settings:true}))}
  if(app=='set'){text('IPD: '+S.ipd+' мм',52,150);btn(400,120,120,62,'−',()=>ipd(-1));btn(540,120,120,62,'+',()=>ipd(1));
-  [['Громкость: '+(S.vol=='ipd'?'меняет IPD':'звук'),()=>S.vol=S.vol=='ipd'?'sound':'ipd'],['Гравитация: '+(S.grav?'есть':'левитация'),()=>S.grav=!S.grav],['Стекло с блюром: '+(S.glass?'да':'нет'),()=>S.glass=!S.glass],['Линзы Cardboard: '+['выкл','слабо','средне','сильно'][S.lens],()=>S.lens=(S.lens+1)%4],['Руки: '+HANDS[S.hand],nextHand],['6DoF кадров: '+({0:'выкл',16:'16 (рек.)',34:'34 (макс)',71:'71 (не рек.)',15:'15 (мин)'}[S.win]||S.win),()=>{const a=[0,15,16,21,34,71];S.win=a[(a.indexOf(S.win)+1)%6]}],['Вернуть предметы на место',()=>objs.forEach(o=>{o.g.position.copy(o.home);o.g.rotation.set(0,0,0);o.on=false})]]
+  [['Громкость: '+(S.vol=='ipd'?'меняет IPD':'звук'),()=>S.vol=S.vol=='ipd'?'sound':'ipd'],['Гравитация: '+(S.grav?'есть':'левитация'),()=>S.grav=!S.grav],['Стекло с блюром: '+(S.glass?'да':'нет'),()=>S.glass=!S.glass],['Линзы Cardboard: '+['выкл','слабо','средне','сильно'][S.lens],()=>S.lens=(S.lens+1)%4],['Руки: '+HANDS[S.hand],nextHand],['6DoF кадров: '+({0:'выкл',16:'16 (рек.)',34:'34 (макс)',71:'71 (не рек.)',15:'15 (мин)'}[S.win]||S.win),()=>{const a=[0,15,16,21,34,71];S.win=a[(a.indexOf(S.win)+1)%6]}],['Присед и прыжок телом: '+(S.body?'да':'нет'),()=>S.body=!S.body],['Вернуть предметы на место',()=>objs.forEach(o=>{o.g.position.copy(o.home);o.g.rotation.set(0,0,0);o.on=false})]]
   .forEach(([l,f],i)=>btn(52+i%2*465,205+(i>>1)*85,455,70,l,()=>{f();keep();draw()}))}
  if(app=='setup'){rr(20,20,984,596,44,'#0b0d12d0');
   const[t,d]=[['Добро пожаловать','Нажимайте щипком, пальцем или кнопкой шлема'],['Расстояние между линзами','Выберите, где картинка чётче'],['Уровень пола','Настройте высоту глаз'],['Ваши руки','Покажите руку задней камере'],['Предметы','Возьмите кружку щипком и покрутите'],['Всё готово','Arshobr OS']][step];
@@ -134,7 +135,7 @@ function draw(){
  }else if(dpane){rr(20,645,984,100,50,'#ffffff0a');
   text(new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),124,677,34,'center');text((bat?'🔋'+bat:'')+' '+wx,124,718,21,'center');
   [['Дом',goHome],['Файлы',()=>launch('files')],['Скрин',snap],['Заметка',()=>launch('note')],['',null],['⚙',()=>launch('set')],['AR',()=>ar=!ar],['Центр',center],['Сайты',()=>launch('web')]]
-   .forEach(([l,f],i)=>f&&btn(216+i*78,660,74,70,l,f,17));btn(528,655,74,38,'Wi-Fi',()=>launch('wifi'),17);btn(528,697,74,38,'BT',()=>launch('bt'),17);btn(918,655,74,38,'Прыжок',jump,17);btn(918,697,74,38,sit?'Встать':'Присед',crouch,17)}
+   .forEach(([l,f],i)=>f&&btn(216+i*78,660,74,70,l,f,17));btn(528,655,74,38,'Wi-Fi',()=>launch('wifi'),17);btn(528,697,74,38,'BT',()=>launch('bt'),17);}
  if(Date.now()<msgT)text(msg,512,630,26,'center');tex.needsUpdate=true;
 }
 async function open(a){if(a=='note')return note();app=a;page=0;draw();
@@ -314,8 +315,17 @@ function renderEye(x,w,H,shot){
 }
 /* 6DoF головы: кадр против прошлого, поворот вычитается гироскопом, сглаживание по S.win кадрам */
 const mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true}),frames=[],path=[],acc=V();mc.width=64;mc.height=48;
+const rise=[];let dip=0,wait=0;
+function motion(vy){ // вертикальное движение за последние полсекунды
+ rise.push(vy);if(rise.length>15)rise.shift();const now=performance.now();if(now<wait)return;
+ const sum=a=>a.reduce((x,y)=>x+y,0),all=sum(rise),fast=sum(rise.slice(-6)),done=ms=>{wait=now+ms;rise.length=dip=0};
+ if(sit){if(all>.12){sit=false;done(1000)}}
+ else if(fast>.1){jump();done(1200)}
+ else if(dip&&now-dip>400){sit=true;done(800)} // присел и не выпрыгнул
+ else if(all<-.12&&!dip)dip=now;
+}
 function headPos(vw,vh){
- if(!S.win){acc.set(0,0,0);path.length=0;return}
+ if(!S.win){acc.set(0,0,0);path.length=0;if(!S.body)return}
  mx.drawImage(v,0,0,64,48);const d=mx.getImageData(0,0,64,48).data,g=new Float32Array(3072);for(let i=0;i<3072;i++)g[i]=d[i*4]+d[i*4+1]+d[i*4+2];
  const e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');frames.push({g,yaw:e.y,pitch:e.x});if(frames.length<5)return;const old=frames.shift();
  const boxes=hands.filter(h=>h?.on).map(h=>{const xs=h.raw.map(p=>p.x*64/vw),ys=h.raw.map(p=>p.y*48/vh);return[Math.min(...xs)-3,Math.max(...xs)+3,Math.min(...ys)-3,Math.max(...ys)+3]});
@@ -324,7 +334,9 @@ function headPos(vw,vh){
  let best=cost(0,0,1)*.9,bx=0,by=0,bz=1;
  if(pts.length>40)for(const z of[.96,1,1.04])for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const k=cost(dx,dy,z);if(k<best){best=k;bx=dx;by=dy;bz=z}}
  const dead=n=>Math.abs(n)<1.2?0:n,rx=dead(bx-(e.y-old.yaw)*48),ry=dead(by-(e.x-old.pitch)*48);
- acc.add(V(-rx*1.5/48,ry*1.5/48,-(bz-1)*1.5).applyAxisAngle(Y,e.y).multiplyScalar(.25)).multiplyScalar(.995).clampLength(0,.7);
+ if(S.body)motion(Math.abs(e.x-old.pitch)>.06?0:ry*1.5/48*.25); // при наклоне головы не считаем
+ if(!S.win)return;
+ acc.add(V(-rx*1.5/48,0,-(bz-1)*1.5).applyAxisAngle(Y,e.y).multiplyScalar(.25)).multiplyScalar(.995).clampLength(0,.7);
  path.push(acc.clone());while(path.length>S.win)path.shift();
 }
 /* полный экран на два глаза и эмуляция Meta Quest 2 (WebXR) */
@@ -381,12 +393,12 @@ setInterval(()=>{if(server&&vr)api('vol?mode='+S.vol).then(r=>r.json()).then(j=>
 $('st').textContent=server?'Сервер найден: офлайн, файлы и Wi-Fi доступны':'Режим сайта: без Wi-Fi и кнопок громкости';
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js');navigator.serviceWorker.ready.then(()=>$('st')&&($('st').textContent+=' · офлайн-копия готова'))}
 let spin=false;addEventListener('devicemotion',e=>{if(e.rotationRate?.alpha!=null)spin=true});
-$('go').onclick=async()=>{await window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});
+$('setup').onclick=async()=>{await window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});
  for(let i=0;i<10&&!spin;i++)await new Promise(r=>setTimeout(r,100));
  if(!$('setup'))return;if(!spin){$('st').textContent='Нет устройства: в телефоне не найден гироскоп';return}if(!S.q2)app='setup';navigator.geolocation?.getCurrentPosition(weather,()=>{});ac=new AudioContext();vr=true;$('setup').remove();draw();awake();window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
  toast('Вставьте телефон в шлем: через 5 секунд центрирую');setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен https и Chrome')},5000);
  document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
  initHands().catch(e=>toast('Руки: '+e.message))};
 draw();
-if(location.search=='?vr'){$('go').click();addEventListener('pointerdown',()=>document.documentElement.requestFullscreen?.(),{once:true})}
+$('hint').textContent='Коснитесь экрана, чтобы начать';
 </script></body></html>
