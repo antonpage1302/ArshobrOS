@@ -19,8 +19,8 @@ const $=id=>document.getElementById(id), v=$('v'), V=(x=0,y=0,z=0)=>new T.Vector
 let S={ipd:63,vol:'ipd',grav:false,glass:true,done:false,lens:2,gloves:true,dof:16}; try{Object.assign(S,JSON.parse(localStorage.arsh))}catch{} S.done=false;
 const keep=()=>{try{localStorage.arsh=JSON.stringify(S)}catch{}};
 if(location.hash.length>1){localStorage.tok=location.hash.slice(1);history.replaceState(0,'','./')}
-const api=async(p,o={})=>{const r=await fetch('/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
-let server=!location.hostname.endsWith('github.io'); if(server){try{await api('files')}catch{server=false}}
+const api=async(p,o={})=>{const r=await fetch((location.hostname.endsWith('github.io')?'http://127.0.0.1:8080':'')+'/api/'+p,{...o,headers:{'X-Token':localStorage.tok||''}});if(!r.ok)throw Error((await r.text())||r.status);return r};
+let server=false; try{await api('files');server=true}catch{}
 /* файлы: папка телефона через сервер, иначе память браузера */
 const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('arsh',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{const r=fn(q.result.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=no};q.onerror=no});
 const q=n=>'file?n='+encodeURIComponent(n);
@@ -96,7 +96,7 @@ function drawSetup(){
  text('После запуска можно настроить камеру и управление в настройках.',512,680,17,'center');
 }
 function launchSystem(){
- setupMode=false;S.done=true;keep();try{const AC=window.AudioContext||window.webkitAudioContext;if(!ac&&AC)ac=new AC();ac?.resume?.().catch(()=>{})}catch(e){console.warn('Audio unavailable:',e)}vr=true;awake();startHud();
+ setupMode=false;S.done=true;keep();if(!ac)ac=new AudioContext();vr=true;awake();startHud();
  window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});
  toast('Система запущена. Поверни телефон горизонтально и установи его в шлем.');
  setTimeout(()=>{center();if(!gyro)toast('Гироскоп недоступен: нужен HTTPS и Chrome')},5000);
@@ -150,7 +150,7 @@ function center(){const f=V(0,0,-1).applyQuaternion(raw);yaw0=Math.atan2(-f.x,-f
 
 /* луч, захват и бросок */
 const ray=new T.Raycaster(),grabs={};let ac;
-function click(x){try{const AC=window.AudioContext||window.webkitAudioContext;if(!ac){if(!AC)return;ac=new AC()}if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}catch(e){console.warn('Audio feedback unavailable:',e)}}
+function click(x){const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime;o.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);p.pan.value=clamp(x,-1,1);o.connect(g).connect(p).connect(ac.destination);o.start();o.stop(t+.06)}
 function handRotation(h){if(!h)return null;const x=h.j[5].position.clone().sub(h.j[17].position).normalize(),y=h.j[9].position.clone().sub(h.j[0].position).normalize(),z=x.clone().cross(y).normalize();if(z.lengthSq()<.001)return null;y.copy(z).cross(x).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
 function down(id,reach){
  const h=ray.intersectObject(panel)[0];
@@ -197,28 +197,16 @@ function glove(){const g=new T.Group(),palm=part(sg,0,g);palm.scale.set(.12,.16,
  const cutCanvas=document.createElement('canvas');cutCanvas.width=256;cutCanvas.height=256;const cutCtx=cutCanvas.getContext('2d',{willReadFrequently:true});const cutTex=new T.CanvasTexture(cutCanvas);const cut=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:cutTex,transparent:true,alphaTest:.025,depthWrite:false,side:T.DoubleSide}));scene.add(g,cut);cut.visible=false;
  const H={g,palm,j:[...Array(21)].map((_,i)=>part(sg,i?Math.ceil(i/4):0,g)),b:LINKS.map(([,b])=>part(cg,Math.ceil(b/4),g)),hist:[],poseHist:[],pinch:false,d:V(),cut,cutCanvas,cutCtx,cutTex,cur:new T.Mesh(sg,new T.MeshBasicMaterial({color:0x5dffb0})),hasHand:false};
  return H}
-let handInitPromise=null;
 async function initHands(){
- if(lm)return lm;
- if(handInitPromise)return handInitPromise;
- handInitPromise=(async()=>{
-  if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна. Открой сайт по HTTPS в Chrome.');
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}}})}
-  catch(first){try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})}catch(second){throw Error('Нет доступа к камере: '+(second.message||first.message))}}
-  v.srcObject=stream;
-  try{await v.play()}catch(e){stream.getTracks().forEach(t=>t.stop());v.srcObject=null;throw Error('Не удалось запустить видеопоток: '+e.message)}
-  const base=CDN+'@mediapipe/tasks-vision@0.10.14';
-  const have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
-  const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
-  const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
-  const model=have?'./vendor/hand_landmarker.task':'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  const make=delegate=>HandLandmarker.createFromOptions(fs,{runningMode:'VIDEO',numHands:2,baseOptions:{delegate,modelAssetPath:model}});
-  lm=await make('GPU').catch(()=>make('CPU'));
-  return lm;
- })();
- try{return await handInitPromise}catch(e){if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}throw e}
- finally{handInitPromise=null}
+ if(lm)return;
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('Нужен HTTPS и поддерживаемый браузер');
+ v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});await v.play();
+ // Camera hand cutouts are built from the live video and the 21 hand landmarks.
+ const base=CDN+'@mediapipe/tasks-vision@0.10.14',have=await fetch('./vendor/hand_landmarker.task',{method:'HEAD'}).then(r=>r.ok,()=>false);
+ const{HandLandmarker,FilesetResolver}=await import(have?'./vendor/vision_bundle.mjs':base+'/vision_bundle.mjs');
+ const fs=await FilesetResolver.forVisionTasks(have?'./vendor/wasm':base+'/wasm');
+ const make=delegate=>HandLandmarker.createFromOptions(fs,{runningMode:'VIDEO',numHands:2,baseOptions:{delegate,modelAssetPath:have?'./vendor/hand_landmarker.task':'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'}});
+ lm=await make('GPU').catch(()=>make('CPU'));
 }
 function track(){
  if(!lm||v.currentTime==lastV)return;lastV=v.currentTime;const r=lm.detectForVideo(v,performance.now()),vw=v.videoWidth,vh=v.videoHeight,f=vw*.75;
